@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-MZ"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>IEADAO</title>
+<style>
+:root{--tinta:#14213d;--cinza:#6d7588;--linha:#edf0f5;--ouro:#b8872b;--fundo:#eff2f7;--sombra:0 1px 3px rgba(20,33,61,.07)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.4 system-ui,Roboto,sans-serif;background:var(--fundo);color:var(--tinta);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(239,242,247,.96)}
+header>img{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px;box-shadow:var(--sombra)}
+header div{flex:1;min-width:0}header b{display:block;font-size:1.15rem;font-weight:800}
+header span{display:block;font-size:.76rem;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:var(--sombra)}header button img{width:26px;height:26px;vertical-align:middle}
+main{max-width:600px;margin:auto;padding:4px 16px 16px}
+.painel{display:none}.painel.ativo{display:block;animation:entra .25s ease}@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:1.45rem;font-weight:800;letter-spacing:-.015em;margin:4px 0 14px}
+h2{font-size:.95rem;font-weight:800;margin:24px 4px 10px}
+.cartao,.lista{background:#fff;border-radius:16px;box-shadow:var(--sombra)}.cartao{padding:18px}
+label{display:block;font-size:.78rem;font-weight:700;color:var(--cinza);margin:16px 0 6px}label:first-child{margin-top:0}
+input,textarea,select{width:100%;border:1.5px solid transparent;border-radius:14px;background:#f3f5f9;padding:13px 14px;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--tinta);background:#fff}textarea{min-height:90px;resize:vertical}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duas label{margin-top:16px}.nome{margin-top:8px;display:none}
+.prim,.sec{display:block;width:100%;padding:15px;border-radius:16px;font-weight:700}
+.prim{background:var(--tinta);color:#fff;box-shadow:0 6px 14px rgba(20,33,61,.2)}.sec{background:#fff;box-shadow:var(--sombra)}
+.passos{display:flex;gap:10px;margin-top:18px}.passos .prim{flex:2}.passos .sec{flex:1}
+.barra{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 4px 14px}.barra i{height:5px;border-radius:5px;background:#dbe0ea}.barra i.on{background:var(--ouro)}
+.titulo{display:flex;align-items:center;gap:10px}.titulo img{width:36px;height:36px}.titulo h1{margin:4px 0}.titulo{margin-bottom:12px}
+.barras{display:flex;align-items:flex-end;gap:10px;height:150px}
+.barras div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.72rem;color:var(--cinza)}
+.barras i{display:block;width:100%;max-width:30px;background:var(--tinta);border-radius:10px;margin:5px 0}.barras div:last-child i{background:var(--ouro)}
+.grupo{margin-bottom:12px;padding:6px 16px}.grupo h3{display:flex;align-items:center;gap:10px;font-size:.95rem;padding:10px 0;border-bottom:1px solid var(--linha)}
+.grupo h3 img{width:30px;height:30px}.grupo h3 span{flex:1}.grupo h3 b{font-size:1.15rem}
+.fila{display:flex;align-items:center;justify-content:space-between;padding:9px 0;color:var(--cinza);font-weight:600}
+.conta{display:flex;align-items:center;gap:4px;color:var(--tinta)}.conta button{width:42px;height:42px;border-radius:50%;font-size:1.35rem;background:#f3f5f9}
+.conta button:last-child{background:var(--tinta);color:#fff}
+.conta input{width:66px;text-align:center;font-weight:800;font-size:1.15rem;padding:8px 0;background:transparent;-moz-appearance:textfield}
+.conta input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.linha-res{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--linha)}.linha-res:last-child{border:0}
+.linha-res span{color:var(--cinza)}.linha-res b{text-align:right;overflow-wrap:anywhere}
+.lista{overflow:hidden}.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-bottom:2px solid var(--fundo);font-weight:700}
+.item:last-child{border:0}.item img{width:32px;height:32px;flex:none}.item div{flex:1;min-width:0}.item span{display:block;font-size:.76rem;font-weight:500;color:var(--cinza);overflow-wrap:anywhere}
+.item em{font-style:normal;color:#aab1c0;font-size:1.3rem}.item .apagar{color:#b42318;font-size:.78rem;padding:8px 0}
+.vazio{color:var(--cinza);font-size:.85rem;padding:4px}
+.chave{width:48px;height:28px;border-radius:30px;background:#cfd5e0;position:relative;flex:none;transition:.2s}
+.chave:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.on .chave{background:var(--tinta)}.on .chave:after{left:23px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #e4e7ee;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 4px;font-size:.66rem;font-weight:600;color:#8a92a5;transition:color .2s}
+nav button.ativa{color:var(--tinta)}
+#marca{position:absolute;top:-1px;left:0;width:20%;height:3px;transform:translateX(200%);transition:transform .3s cubic-bezier(.3,.8,.3,1)}
+#marca:after{content:'';display:block;width:36px;height:3px;margin:auto;border-radius:0 0 3px 3px;background:var(--ouro)}
+.ic{display:inline-flex;width:22px;height:22px;flex:none}.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.item .ic{color:var(--tinta)}
+.heroi{background:var(--tinta);color:#fff;border-radius:18px;padding:22px 20px;border-bottom:3px solid var(--ouro)}
+.heroi small{color:#d9b871;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.heroi b{display:block;font:400 3.2rem/1.15 Georgia,serif}.heroi span{display:block;color:#c3cbe0;font-size:.85rem}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipos button{background:#fff;border:1px solid #e4e7ee;border-radius:12px;padding:14px 12px;text-align:left;font-weight:600;font-size:.86rem;transition:transform .12s}
+.tipos button:active{transform:scale(.97);border-color:var(--ouro)}
+.resumo3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.resumo3 div+div{border-left:1px solid var(--linha)}
+.resumo3 b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}.resumo3 small{color:var(--cinza);font-size:.72rem}
+.barras i{transform-origin:bottom;animation:cresce .6s ease both}@keyframes cresce{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.painel,.barras i,#marca{animation:none!important;transition:none!important}}
+.atalhos{margin-top:12px}.atalhos button{border-top:3px solid var(--ouro)}.tipos span{display:block;font-weight:500;font-size:.72rem;color:var(--cinza);margin-top:3px}
+.solto{background:#fff;margin:12px 0 10px}
+.item .marca{width:28px;height:28px;border-radius:50%;border:2px solid #cfd5e0;flex:none;display:grid;place-items:center;color:#fff;font-weight:800}
+.item.sim .marca{background:var(--tinta);border-color:var(--tinta)}
+.filtro{display:flex;gap:8px;margin:8px 0 10px}.filtro button{padding:9px 14px;border-radius:30px;background:#fff;font-size:.8rem;font-weight:700}.filtro button.on{background:var(--tinta);color:#fff}
+.alerta{color:#b42318!important}.sobe{color:#1a7f4b;font-weight:700}.desce{color:#b42318;font-weight:700}
+#pessoa{position:fixed;inset:0;z-index:20;background:var(--fundo);overflow:auto;padding:32px 16px;display:none}#pessoa>div{max-width:420px;margin:auto}
+.cuida{padding:14px 16px;border-bottom:2px solid var(--fundo)}.cuida:last-child{border:0}.cuida b{display:block}.cuida span{display:block;font-size:.76rem;color:var(--cinza)}
+.accoes{display:flex;gap:8px;margin-top:10px}.accoes a{flex:1;text-align:center;text-decoration:none;color:var(--tinta);background:#f3f5f9;border-radius:10px;padding:9px;font-size:.8rem;font-weight:700}
+.sep{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e2e6ee;border-radius:14px;padding:4px;margin-bottom:12px}
+.sep button{padding:10px 0;border-radius:11px;font-weight:700;font-size:.82rem;color:var(--cinza)}.sep button.on{background:#fff;color:var(--tinta);box-shadow:var(--sombra)}
+.sub-p{display:none}.sub-p.on{display:block}
+#trinco{position:fixed;inset:0;z-index:24;background:var(--fundo);overflow:auto;padding:48px 16px;display:none}#trinco>div{max-width:360px;margin:auto}
+#tSenha{text-align:center;font-size:1.6rem;letter-spacing:.6em}.guia{padding-left:18px}.guia li{margin:6px 0}
+#chEstado{margin-top:12px;text-align:center;font-size:.82rem;color:var(--cinza)}#chEstado button{display:block;margin:6px auto 0;color:#b42318;font-weight:700}
+#porta{position:fixed;inset:0;z-index:23;background:var(--fundo);overflow:auto;padding:28px 16px;display:none}
+.vista{display:none;max-width:420px;margin:auto}.vista.on{display:block}
+#vPedido>img{width:110px;display:block;margin:0 auto 10px}#vPedido>h1,#vPedido>p{text-align:center}#vPedido>p{color:var(--cinza);margin:-8px 0 16px;font-size:.85rem}
+.liga{display:block;margin:24px auto;color:var(--cinza);font-weight:600}
+body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
+#trinco{background:var(--fundo)}
+#config{position:fixed;inset:0;z-index:20;background:var(--fundo);overflow:auto;padding:32px 16px;display:none}#config>div{max-width:420px;margin:auto}
+#aviso{position:fixed;left:24px;right:24px;bottom:90px;z-index:25;max-width:420px;margin:auto;background:var(--tinta);color:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:700;opacity:0;pointer-events:none;transition:.3s}#aviso.ver{opacity:1}
+/* entrada */
+#intro{position:fixed;inset:0;z-index:30;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;transition:opacity .45s,visibility .45s}
+#intro.sai{opacity:0;visibility:hidden}
+.palco{width:min(78vw,300px);aspect-ratio:1;flex:none}.palco svg{width:100%;height:100%;display:block}
+.palco .anel{transform-origin:518px 514px;animation:roda 1.6s cubic-bezier(.22,.8,.2,1) .15s both}
+.palco .alfa{animation:esq 1s cubic-bezier(.22,.8,.2,1) .7s both}.palco .omega{animation:dir 1s cubic-bezier(.22,.8,.2,1) .7s both}
+.palco .chama{transform-origin:531px 429px;animation:acende .8s ease 1.75s both}
+.palco .cruz{animation:desce .8s ease 1.45s both}
+@keyframes esq{from{opacity:0;transform:translateX(-140px)}}@keyframes dir{from{opacity:0;transform:translateX(140px)}}
+@keyframes desce{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes acende{from{opacity:0;transform:scale(.3)}}
+#intro h2{margin-top:30px;font:400 1.9rem/1.2 Georgia,serif;animation:sobe .7s ease 1.8s both}
+#intro small{display:block;margin-top:8px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cinza);animation:sobe .7s ease 1.95s both}
+#intro .prim{width:220px;margin:40px auto 0;animation:sobe .7s ease 2.2s both}
+@keyframes roda{from{opacity:0;transform:rotate(-150deg)}to{opacity:1;transform:none}}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<script src="jspdf.umd.min.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IEADAO">
+</head><body>
+<div id="intro">
+  <div class="palco"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1032 1032" class="logo-v"><defs><linearGradient id="chama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e11c"/><stop offset=".5" stop-color="#f6ae1c"/><stop offset="1" stop-color="#e9701f"/></linearGradient><pattern id="riscas" width="20" height="15" patternUnits="userSpaceOnUse"><rect width="20" height="15" fill="#fff"/><rect y="6" width="20" height="3.5" fill="#d98e72"/></pattern></defs><g class="anel" fill="#23252e"><path transform="translate(134.7 453.9) rotate(-81.09) scale(0.04968 -0.04968) translate(-284 0)" d="M137 0V1409H432V0Z"/><path transform="translate(147.6 398.3) rotate(-72.65) scale(0.04968 -0.04968) translate(-796 0)" d="M806 211Q921 211 1029.0 244.5Q1137 278 1196 330V525H852V743H1466V225Q1354 110 1174.5 45.0Q995 -20 798 -20Q454 -20 269.0 170.5Q84 361 84 711Q84 1059 270.0 1244.5Q456 1430 805 1430Q1301 1430 1436 1063L1164 981Q1120 1088 1026.0 1143.0Q932 1198 805 1198Q597 1198 489.0 1072.0Q381 946 381 711Q381 472 492.5 341.5Q604 211 806 211Z"/><path transform="translate(178.1 326.9) rotate(-61.16) scale(0.04968 -0.04968) translate(-740 0)" d="M1105 0 778 535H432V0H137V1409H841Q1093 1409 1230.0 1300.5Q1367 1192 1367 989Q1367 841 1283.0 733.5Q1199 626 1056 592L1437 0ZM1070 977Q1070 1180 810 1180H432V764H818Q942 764 1006.0 820.0Q1070 876 1070 977Z"/><path transform="translate(218.9 266.9) rotate(-50.43) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(264.2 220.5) rotate(-40.85) scale(0.04968 -0.04968) translate(-570 0)" d="M524 -20Q305 -20 187.5 75.0Q70 170 31 382L324 425Q342 316 391.0 263.5Q440 211 526 211Q614 211 659.5 270.0Q705 329 705 439V1178H424V1409H999V446Q999 226 874.0 103.0Q749 -20 524 -20Z"/><path transform="translate(318.8 181.0) rotate(-30.88) scale(0.04968 -0.04968) translate(-740 0)" d="M1133 0 1008 360H471L346 0H51L565 1409H913L1425 0ZM739 1192 733 1170Q723 1134 709.0 1088.0Q695 1042 537 582H942L803 987L760 1123Z"/><path transform="translate(416.5 139.5) rotate(-15.17) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(485.4 127.4) rotate(-4.82) scale(0.04968 -0.04968) translate(-683 0)" d="M834 0H535L14 1409H322L612 504Q639 416 686 238L707 324L758 504L1047 1409H1352Z"/><path transform="translate(558.0 128.1) rotate(5.91) scale(0.04968 -0.04968) translate(-740 0)" d="M1133 0 1008 360H471L346 0H51L565 1409H913L1425 0ZM739 1192 733 1170Q723 1134 709.0 1088.0Q695 1042 537 582H942L803 987L760 1123Z"/><path transform="translate(631.6 143.0) rotate(17.02) scale(0.04968 -0.04968) translate(-740 0)" d="M995 0 381 1085Q399 927 399 831V0H137V1409H474L1097 315Q1079 466 1079 590V1409H1341V0Z"/><path transform="translate(703.2 173.1) rotate(28.51) scale(0.04968 -0.04968) translate(-796 0)" d="M806 211Q921 211 1029.0 244.5Q1137 278 1196 330V525H852V743H1466V225Q1354 110 1174.5 45.0Q995 -20 798 -20Q454 -20 269.0 170.5Q84 361 84 711Q84 1059 270.0 1244.5Q456 1430 805 1430Q1301 1430 1436 1063L1164 981Q1120 1088 1026.0 1143.0Q932 1198 805 1198Q597 1198 489.0 1072.0Q381 946 381 711Q381 472 492.5 341.5Q604 211 806 211Z"/><path transform="translate(765.5 215.1) rotate(39.62) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0ZM517 1530V1561L769 1815H1027V1772L687 1530Z"/><path transform="translate(813.4 262.5) rotate(49.59) scale(0.04968 -0.04968) translate(-626 0)" d="M137 0V1409H432V228H1188V0Z"/><path transform="translate(842.9 301.9) rotate(56.87) scale(0.04968 -0.04968) translate(-284 0)" d="M137 0V1409H432V0Z"/><path transform="translate(869.4 349.5) rotate(64.91) scale(0.04968 -0.04968) translate(-740 0)" d="M795 212Q1062 212 1166 480L1423 383Q1340 179 1179.5 79.5Q1019 -20 795 -20Q455 -20 269.5 172.5Q84 365 84 711Q84 1058 263.0 1244.0Q442 1430 782 1430Q1030 1430 1186.0 1330.5Q1342 1231 1405 1038L1145 967Q1112 1073 1015.5 1135.5Q919 1198 788 1198Q588 1198 484.5 1074.0Q381 950 381 711Q381 468 487.5 340.0Q594 212 795 212Z"/><path transform="translate(894.5 420.3) rotate(76.02) scale(0.04968 -0.04968) translate(-740 0)" d="M1133 0 1008 360H471L346 0H51L565 1409H913L1425 0ZM739 1192 733 1170Q723 1134 709.0 1088.0Q695 1042 537 582H942L803 987L760 1123Z"/><path transform="translate(99.5 700.1) rotate(66.02) scale(0.04968 -0.04968) translate(-740 0)" d="M1133 0 1008 360H471L346 0H51L565 1409H913L1425 0ZM739 1192 733 1170Q723 1134 709.0 1088.0Q695 1042 537 582H942L803 987L760 1123Z"/><path transform="translate(132.8 761.8) rotate(57.24) scale(0.04968 -0.04968) translate(-683 0)" d="M1286 406Q1286 199 1132.5 89.5Q979 -20 682 -20Q411 -20 257.0 76.0Q103 172 59 367L344 414Q373 302 457.0 251.5Q541 201 690 201Q999 201 999 389Q999 449 963.5 488.0Q928 527 863.5 553.0Q799 579 616 616Q458 653 396.0 675.5Q334 698 284.0 728.5Q234 759 199.0 802.0Q164 845 144.5 903.0Q125 961 125 1036Q125 1227 268.5 1328.5Q412 1430 686 1430Q948 1430 1079.5 1348.0Q1211 1266 1249 1077L963 1038Q941 1129 873.5 1175.0Q806 1221 680 1221Q412 1221 412 1053Q412 998 440.5 963.0Q469 928 525.0 903.5Q581 879 752 842Q955 799 1042.5 762.5Q1130 726 1181.0 677.5Q1232 629 1259.0 561.5Q1286 494 1286 406Z"/><path transform="translate(173.2 815.4) rotate(48.84) scale(0.04968 -0.04968) translate(-683 0)" d="M1286 406Q1286 199 1132.5 89.5Q979 -20 682 -20Q411 -20 257.0 76.0Q103 172 59 367L344 414Q373 302 457.0 251.5Q541 201 690 201Q999 201 999 389Q999 449 963.5 488.0Q928 527 863.5 553.0Q799 579 616 616Q458 653 396.0 675.5Q334 698 284.0 728.5Q234 759 199.0 802.0Q164 845 144.5 903.0Q125 961 125 1036Q125 1227 268.5 1328.5Q412 1430 686 1430Q948 1430 1079.5 1348.0Q1211 1266 1249 1077L963 1038Q941 1129 873.5 1175.0Q806 1221 680 1221Q412 1221 412 1053Q412 998 440.5 963.0Q469 928 525.0 903.5Q581 879 752 842Q955 799 1042.5 762.5Q1130 726 1181.0 677.5Q1232 629 1259.0 561.5Q1286 494 1286 406Z"/><path transform="translate(220.9 862.6) rotate(40.44) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(282.8 907.0) rotate(30.89) scale(0.04968 -0.04968) translate(-853 0)" d="M1307 0V854Q1307 883 1307.5 912.0Q1308 941 1317 1161Q1246 892 1212 786L958 0H748L494 786L387 1161Q399 929 399 854V0H137V1409H532L784 621L806 545L854 356L917 582L1176 1409H1569V0Z"/><path transform="translate(354.1 941.7) rotate(20.97) scale(0.04968 -0.04968) translate(-740 0)" d="M1386 402Q1386 210 1242.0 105.0Q1098 0 842 0H137V1409H782Q1040 1409 1172.5 1319.5Q1305 1230 1305 1055Q1305 935 1238.5 852.5Q1172 770 1036 741Q1207 721 1296.5 633.5Q1386 546 1386 402ZM1008 1015Q1008 1110 947.5 1150.0Q887 1190 768 1190H432V841H770Q895 841 951.5 884.5Q1008 928 1008 1015ZM1090 425Q1090 623 806 623H432V219H817Q959 219 1024.5 270.5Q1090 322 1090 425Z"/><path transform="translate(418.3 961.0) rotate(12.57) scale(0.04968 -0.04968) translate(-626 0)" d="M137 0V1409H432V228H1188V0Z"/><path transform="translate(481.6 970.6) rotate(4.56) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(527.3 971.9) rotate(-1.16) scale(0.04968 -0.04968) translate(-284 0)" d="M137 0V1409H432V0Z"/><path transform="translate(575.9 968.3) rotate(-7.26) scale(0.04968 -0.04968) translate(-740 0)" d="M1133 0 1008 360H471L346 0H51L565 1409H913L1425 0ZM739 1192 733 1170Q723 1134 709.0 1088.0Q695 1042 537 582H942L803 987L760 1123Z"/><path transform="translate(670.6 945.8) rotate(-19.46) scale(0.04968 -0.04968) translate(-740 0)" d="M1393 715Q1393 497 1307.5 334.5Q1222 172 1065.5 86.0Q909 0 707 0H137V1409H647Q1003 1409 1198.0 1229.5Q1393 1050 1393 715ZM1096 715Q1096 942 978.0 1061.5Q860 1181 641 1181H432V228H682Q872 228 984.0 359.0Q1096 490 1096 715Z"/><path transform="translate(734.7 917.5) rotate(-28.24) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(812.8 864.5) rotate(-40.06) scale(0.04968 -0.04968) translate(-740 0)" d="M1393 715Q1393 497 1307.5 334.5Q1222 172 1065.5 86.0Q909 0 707 0H137V1409H647Q1003 1409 1198.0 1229.5Q1393 1050 1393 715ZM1096 715Q1096 942 978.0 1061.5Q860 1181 641 1181H432V228H682Q872 228 984.0 359.0Q1096 490 1096 715Z"/><path transform="translate(862.8 815.4) rotate(-48.84) scale(0.04968 -0.04968) translate(-683 0)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(904.8 759.3) rotate(-57.62) scale(0.04968 -0.04968) translate(-740 0)" d="M723 -20Q432 -20 277.5 122.0Q123 264 123 528V1409H418V551Q418 384 497.5 297.5Q577 211 731 211Q889 211 974.0 301.5Q1059 392 1059 561V1409H1354V543Q1354 275 1188.5 127.5Q1023 -20 723 -20Z"/><path transform="translate(937.7 697.3) rotate(-66.40) scale(0.04968 -0.04968) translate(-683 0)" d="M1286 406Q1286 199 1132.5 89.5Q979 -20 682 -20Q411 -20 257.0 76.0Q103 172 59 367L344 414Q373 302 457.0 251.5Q541 201 690 201Q999 201 999 389Q999 449 963.5 488.0Q928 527 863.5 553.0Q799 579 616 616Q458 653 396.0 675.5Q334 698 284.0 728.5Q234 759 199.0 802.0Q164 845 144.5 903.0Q125 961 125 1036Q125 1227 268.5 1328.5Q412 1430 686 1430Q948 1430 1079.5 1348.0Q1211 1266 1249 1077L963 1038Q941 1129 873.5 1175.0Q806 1221 680 1221Q412 1221 412 1053Q412 998 440.5 963.0Q469 928 525.0 903.5Q581 879 752 842Q955 799 1042.5 762.5Q1130 726 1181.0 677.5Q1232 629 1259.0 561.5Q1286 494 1286 406Z"/><g stroke="#23252e" stroke-width="7" stroke-linecap="round"><line x1="80" y1="532" x2="106.0" y2="532.0"/><line x1="80" y1="532" x2="98.4" y2="550.4"/><line x1="80" y1="532" x2="80.0" y2="558.0"/><line x1="80" y1="532" x2="61.6" y2="550.4"/><line x1="80" y1="532" x2="54.0" y2="532.0"/><line x1="80" y1="532" x2="61.6" y2="513.6"/><line x1="80" y1="532" x2="80.0" y2="506.0"/><line x1="80" y1="532" x2="98.4" y2="513.6"/><line x1="956" y1="532" x2="982.0" y2="532.0"/><line x1="956" y1="532" x2="974.4" y2="550.4"/><line x1="956" y1="532" x2="956.0" y2="558.0"/><line x1="956" y1="532" x2="937.6" y2="550.4"/><line x1="956" y1="532" x2="930.0" y2="532.0"/><line x1="956" y1="532" x2="937.6" y2="513.6"/><line x1="956" y1="532" x2="956.0" y2="506.0"/><line x1="956" y1="532" x2="974.4" y2="513.6"/></g></g><path class="alfa" fill="#35346b" fill-rule="evenodd" d="M322 353H410L540 687H464L434 590H348L313 687H245L372 392H322ZM390 464L363 545H418Z"/><path class="chama" fill="url(#chama)" d="M534 246C531 290 481 318 481 373C481 406 504 429 531 429C558 429 577 406 577 373C577 329 538 306 551 263C546 253 540 248 534 246Z"/><path class="omega" fill="url(#riscas)" stroke="#c4745a" stroke-width="5" stroke-linejoin="round" d="M475 622L533 650C488 620 458 578 458 525C458 455 532 402 628 402C724 402 797 455 797 525C797 578 768 620 723 650L780 622V687H662L684 632C718 604 738 566 738 525C738 481 690 445 628 445C566 445 518 481 518 525C518 566 539 604 572 632L593 687H475Z"/><g class="cruz" stroke="#1d1d2b" stroke-width="10" stroke-linecap="round"><path d="M547 297V766M458 371H639"/></g></svg></div>
+  <h2>Alfa e Ômega</h2>
+  <small>Assembleia de Deus</small>
+  <button type="button" class="prim" id="entrar">Entrar</button>
+</div>
+
+<div id="pessoa"><div>
+  <h1>Dados do membro</h1>
+  <div class="cartao">
+    <label>Nome</label><input id="mNome">
+    <label>Telefone (opcional)</label><input id="mTel" type="tel" inputmode="tel">
+    <label>Aniversário, dia/mês (opcional)</label><input id="mNasc" inputmode="numeric" placeholder="25/03">
+  </div>
+  <div class="passos"><button class="sec" id="mCancelar">Cancelar</button><button class="prim" id="mGuardar">Guardar</button></div>
+</div></div>
+
+<div id="porta">
+  <div id="vPedido" class="vista">
+    <img src="logo.png" alt=""><h1>Acesso reservado</h1><p>Esta aplicação é do ministério Alfa e Ômega.</p>
+    <div class="cartao">
+      <label>O seu nome</label><input id="pNome">
+      <label>Congregação</label><input id="pCong">
+      <label>Zona</label><input id="pZona">
+      <label>Função</label><select id="pFunc"><option>Estatística</option><option>Porteiro</option></select>
+    </div>
+    <div class="passos"><button class="sec" id="pCopiar">Copiar pedido</button><button class="prim" id="pEnviar">Enviar pedido</button></div>
+    <h2>Recebeu o código?</h2><div class="cartao"><label>Cole aqui a mensagem com o código</label><textarea id="pCodigo"></textarea><div class="passos"><button class="prim" id="pActivar">Activar</button></div></div>
+    <button class="liga" id="pResp">Sou o responsável</button>
+  </div>
+  <div id="vResp" class="vista">
+    <h1>Autorizar um irmão</h1>
+    <div class="cartao" id="rEntrar">
+      <div id="rCarregar"><label>Ficheiro da chave do responsável</label><input type="file" id="rFicheiro"></div>
+      <label>Frase secreta</label><input type="password" id="rFrase" autocomplete="off">
+      <div class="passos"><button class="prim" id="rAbrir">Abrir</button></div>
+    </div>
+    <div id="rDentro">
+      <div class="cartao"><label>Cole aqui o pedido recebido</label><textarea id="rPedido"></textarea><div class="passos"><button class="prim" id="rGerar">Ver pedido</button></div></div>
+      <div class="cartao" id="rConfirma" style="margin-top:10px"></div>
+      <div class="passos"><button class="sec" id="rEste">Activar este telefone</button></div>
+      <h2>Autorizados neste telefone</h2><div id="rLista"></div>
+    </div>
+    <button class="liga" id="rVoltar">Voltar</button>
+  </div>
+</div>
+
+<div id="trinco"><div>
+  <h1 id="tTitulo">Senha</h1>
+  <div class="cartao"><label>4 algarismos</label><input id="tSenha" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <div class="passos"><button class="sec" id="tCancelar">Cancelar</button><button class="prim" id="tOk">Confirmar</button></div>
+  <button id="tEsqueci" style="display:block;margin:22px auto;color:var(--cinza);font-weight:600">Esqueci a senha</button>
+</div></div>
+
+<div id="config"><div>
+  <h1>A sua congregação</h1>
+  <div class="cartao">
+    <label>Congregação</label><input id="cfgCong">
+    <label>Zona</label><input id="cfgZona">
+    <label>Endereço da igreja local (opcional)</label><textarea id="cfgEnd"></textarea>
+  </div>
+  <div class="passos"><button class="sec" id="cfgCancelar">Cancelar</button><button class="prim" id="cfgGuardar">Guardar</button></div>
+</div></div>
+
+<header>
+  <img src="logo.png" alt="">
+  <div><b>IEADAO</b><span id="nomeCong">Alfa e Ômega</span></div>
+  <button id="abrirDef" aria-label="Definições"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /> </svg> </span></button>
+</header>
+
+<main>
+<section class="painel ativo" id="p-inicio">
+  <div class="heroi" id="heroi"></div>
+  <div class="tipos atalhos"><button data-ir="chamada">Chamada de presenças<span id="chAviso">Presenças e visitas</span></button><button data-ir="sede">Painel da Sede<span>Crescimento por congregação</span></button></div>
+  <h2>Registar um culto</h2><div class="tipos"><button data-culto="Culto Geral">Culto Geral</button><button data-culto="Escola Dominical">Escola Dominical</button><button data-culto="Acção de Graças">Acção de Graças</button><button data-culto="Culto Semanal">Culto Semanal</button><button data-culto="Visitação">Visitação</button><button data-culto="Culto dos Jovens">Culto dos Jovens</button></div>
+  <h2>Resumo</h2><div class="cartao resumo3" id="kpis"></div>
+  <h2>Participantes</h2><div class="cartao" id="grafico"></div>
+  <h2>Últimos cultos</h2><div id="recentes"></div>
+</section>
+
+<section class="painel" id="p-culto">
+  <div class="barra"><i class="on"></i><i></i><i></i><i></i></div><div class="titulo"><h1>Culto e abertura</h1></div>
+  <div class="cartao">
+    <label>Tipo de culto</label><select id="cultoSel"></select><input class="nome" id="culto" placeholder="Qual é o culto ou evento?">
+    <label>Data</label><input type="date" id="data">
+    <div class="duas"><div><label>Hora de início</label><input type="time" id="horaAbertura"></div><div><label>Hora de fim</label><input type="time" id="horaFim"></div></div>
+    <label>Abertura</label><select id="aberturaT"></select><input class="nome" id="abertura">
+    <label>Palavra de abertura (Livro, Cap. e Vers.)</label><input id="palavraAbertura">
+    <label>Tema / abertura</label><input id="temaAbertura">
+    <label>Dirigente</label><select id="dirigenteT"></select><input class="nome" id="dirigente">
+  </div>
+  <div class="passos"><button class="prim" data-ir="part">Continuar</button></div>
+</section>
+
+<section class="painel" id="p-part">
+  <div class="barra"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="titulo"><h1>Participação</h1></div>
+  <div id="contadores"></div>
+  <div class="cartao"><div class="linha-res"><span>Total de participantes</span><b id="totalGeral">0</b></div><div class="linha-res"><span>Homens / Mulheres</span><b id="totalGenero">0 / 0</b></div></div>
+  <div class="passos"><button class="sec" data-ir="culto">Voltar</button><button class="prim" data-ir="preg">Continuar</button></div>
+</section>
+
+<section class="painel" id="p-preg">
+  <div class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="titulo"><h1>Pregação</h1></div>
+  <div class="cartao">
+    <label>Pregador(a)</label><select id="pregadorT"></select><input class="nome" id="pregador">
+    <label>Palavra (Livro, Cap. e Vers.)</label><input id="palavra">
+    <label>Tema</label><input id="tema">
+    <label>Encerramento</label><select id="encerramentoT"></select><input class="nome" id="encerramento">
+    <label>Observações</label><textarea id="obs"></textarea>
+    <label>Porteiro / recepção 1</label><input id="porteiro1">
+    <label>Porteiro / recepção 2</label><input id="porteiro2">
+  </div>
+  <div class="passos"><button class="sec" data-ir="part">Voltar</button><button class="prim" data-ir="rel">Continuar</button></div>
+</section>
+
+<section class="painel" id="p-rel">
+  <div class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="titulo"><h1>Relatório</h1></div>
+  <div class="cartao" id="resumo"></div>
+  <div class="passos"><button class="prim" id="guardar">Guardar este culto</button></div>
+  <h2>Documento</h2><div class="lista"><button class="item" id="partilhar"><span class="ic"><svg viewBox="0 0 24 24"> <circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /> </svg> </span><div>Partilhar PDF<span>WhatsApp, e-mail e outros</span></div><em>›</em></button><button class="item" id="gerar"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /> </svg> </span><div>Abrir PDF<span>Ver ou imprimir a ficha</span></div><em>›</em></button><button class="item" id="novo"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M5 12h14" /> <path d="M12 5v14" /> </svg> </span><div>Novo culto<span>Limpar a ficha actual</span></div><em>›</em></button></div>
+  <h2>Relatório do mês</h2><div class="cartao"><label>Mês</label><input type="month" id="mes"><div class="passos"><button class="prim" id="pdfMes">Partilhar relatório mensal</button></div></div>
+  <h2>Histórico</h2><input id="busca" placeholder="Procurar por culto, data ou pregador" style="background:#fff;margin-bottom:10px"><div id="histLista"></div>
+</section>
+
+<section class="painel" id="p-chamada">
+  <h1>Chamada de presenças</h1>
+  <div class="sep"><button data-s="marcar" class="on">Chamada</button><button data-s="visitar">Visitar</button><button data-s="lista">Membros</button></div>
+  <div class="sub-p on" id="s-marcar">
+  <div class="cartao"><div class="duas" style="margin:0"><div><label style="margin-top:0">Data</label><input type="date" id="chData"></div><div><label style="margin-top:0">Culto</label><select id="chCulto"></select></div></div></div>
+  <div class="cartao resumo3" id="chTotais" style="margin-top:10px"></div>
+  <input id="chBusca" class="solto" placeholder="Procurar irmão ou irmã">
+  <div id="chLista"></div>
+  <div id="chEstado"></div>
+    <div class="passos"><button class="sec" id="chPdf">Partilhar PDF</button><button class="prim" id="chGuardar">Guardar chamada</button></div>
+  </div>
+  <div class="sub-p" id="s-visitar"><div id="cuidar"></div></div>
+  <div class="sub-p" id="s-lista">
+    <h2 style="margin-top:0">Acrescentar membros</h2><div class="cartao"><label>Um por linha: nome; telefone; dia/mês</label><textarea id="novos" placeholder="Maria Exemplo; 84 000 0000; 25/03"></textarea><div class="passos"><button class="prim" id="addMembros">Acrescentar à lista</button></div></div>
+    <h2>Assiduidade</h2><p class="vazio">Últimas 8 chamadas. Toque num nome para editar.</p>
+    <div id="assiduidade"></div>
+  </div>
+</section>
+
+<section class="painel" id="p-sede">
+  <h1>Painel da Sede</h1>
+  <div class="cartao"><label style="margin-top:0">Mês</label><input type="month" id="sedeMes"></div>
+  <div class="cartao resumo3" id="sedeTotais" style="margin-top:10px"></div>
+  <h2>Novos convertidos, últimos 6 meses</h2><div class="cartao" id="sedeGraf"></div>
+  <h2>Por congregação</h2><div id="sedeLista"></div>
+  <div class="passos"><button class="prim" id="sedePdf">Partilhar relatório da Sede</button></div>
+  <h2>Dados</h2><div class="lista">
+    <button class="item" id="sedeImportar"><div>Receber dados<span>Na Sede: abrir os ficheiros das congregações</span></div><em>›</em></button>
+    <button class="item" id="sedeEnviar"><div>Enviar à Sede<span>Na congregação: só números, sem nomes de membros</span></div><em>›</em></button>
+  </div>
+  <input type="file" id="sedeFicheiro" multiple hidden>
+</section>
+
+<section class="painel" id="p-ajuda">
+  <h1>Como usar</h1>
+  <h2>Começar</h2><div class="cartao"><ol class="guia"><li>Toque em Entrar.</li><li>Envie o pedido de acesso ao responsável e cole o código que receber.</li><li>Crie a sua senha pessoal de 4 algarismos.</li><li>Escreva a congregação e a zona. Pode mudar depois nas Definições.</li></ol></div>
+  <h2>Registar um culto</h2><div class="cartao"><ol class="guia"><li>No Início, toque no tipo de culto.</li><li>Preencha Culto, Participação e Pregação, tocando em Continuar.</li><li>Em Relatório, confira e toque em Guardar este culto.</li><li>Partilhar PDF envia a ficha pronta.</li></ol></div>
+  <h2>Fazer a chamada</h2><div class="cartao"><ol class="guia"><li>No Início, abra Chamada de presenças.</li><li>Em Membros, escreva um por linha: nome; telefone; dia/mês.</li><li>Em Chamada, escolha a data e o culto, marque quem veio e guarde.</li><li>Em Visitar, veja os ausentes e os aniversários.</li></ol></div>
+  <h2>Sede e congregações</h2><div class="cartao"><ol class="guia"><li>Na congregação: Painel da Sede, Enviar à Sede.</li><li>Na Sede: guarde o ficheiro no telefone e toque em Receber dados.</li><li>Sem internet, envie por Bluetooth ou Partilha rápida.</li></ol></div>
+  <h2>Cuidar dos dados</h2><div class="cartao"><ol class="guia"><li>Nas Definições, faça uma cópia de segurança todos os meses.</li><li>Guarde a cópia fora do telefone.</li><li>Não diga a sua senha pessoal a ninguém.</li><li>Guarde contactos apenas com autorização dos irmãos.</li></ol></div>
+  <div class="passos"><button class="prim" id="guiaPdf">Partilhar este guia em PDF</button></div>
+</section>
+
+<section class="painel" id="p-def">
+  <div class="titulo"><h1>Definições</h1></div>
+  <h2>Congregação</h2><div class="lista"><button class="item" id="defCong"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /> </svg> </span><div>Congregação e zona<span><i id="defNome" style="font-style:normal"></i></span></div><em>›</em></button></div>
+  <h2>Segurança e ajuda</h2><div class="lista"><button class="item" id="defSenha"><div>Senha pessoal<span id="senhaEstado"></span></div><em>›</em></button><button class="item" id="defResp"><div>Autorizar um irmão<span>Só para o responsável</span></div><em>›</em></button><button class="item" data-ir="ajuda"><div>Como usar<span>Guia de uma página</span></div><em>›</em></button></div>
+  <h2>Aplicação</h2><div class="lista"><button class="item" id="defIntro"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg> </span><div>Animação de entrada<span>Mostrar ao abrir</span></div><b class="chave"></b></button></div>
+  <h2>Os seus dados</h2><div class="lista"><button class="item" id="exportar"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /> </svg> </span><div>Fazer cópia de segurança<span>Guarde-a fora deste telefone</span></div><em>›</em></button><button class="item" id="importar"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> </svg> </span><div>Restaurar cópia<span>Recuperar cultos de um ficheiro</span></div><em>›</em></button><button class="item" id="apagarTudo"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /> </svg> </span><div>Apagar histórico<span>Remove todos os cultos</span></div><em>›</em></button></div>
+  <input type="file" id="ficheiro" hidden>
+  <h2>Sobre</h2><div class="lista"><div class="item"><span class="ic"><svg viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /> </svg> </span><div>IEADAO · versão 2.0<span>Igreja Evangélica Assembleia de Deus<br>Sede: Av. Eduardo Mondlane, N.º 1704 – Maputo</span></div></div></div>
+</section>
+</main>
+
+<nav><em id="marca"></em><button data-a="culto"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M10 9h4" /> <path d="M12 7v5" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9" /> <path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14" /> </svg> </span>Culto</button><button data-a="part"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /> </svg> </span>Participação</button><button data-a="inicio" class="ativa"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg> </span>Início</button><button data-a="preg"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> </span>Pregação</button><button data-a="rel"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /> </svg> </span>Relatório</button></nav>
+<div id="aviso"></div>
+
+<script>
+const GRUPOS=[['adultos','Adultos'],['adolescentes','Adolescentes'],['convertidos','Novos convertidos'],['jovens','Jovens'],['criancas','Crianças'],['visitas','Visitas']];
+const ICONE={adultos:'grupo',adolescentes:'livros',convertidos:'pomba',jovens:'guitarra',criancas:'crianca',visitas:'aperto'};
+const SEXOS=[['h','Homens'],['m','Mulheres']];
+const CULTOS=['Culto Geral','Escola Dominical','Acção de Graças','Culto Semanal','Visitação','Culto dos Jovens','Outro'];
+const FUNCOES=['Pastor','Evangelista','Diácono','Diaconisa','Obreiro','Obreira','Outro'];
+const PESSOAS=['abertura','dirigente','pregador','encerramento'];
+const nomeCulto=r=>r.cultoSel&&r.cultoSel!=='Outro'?r.cultoSel:(r.culto||'');
+const quem=(r,k)=>[r[k+'T']==='Outro'?'':r[k+'T'],r[k]].filter(Boolean).join(' ');
+const CAMPOS=['cultoSel','aberturaT','dirigenteT','pregadorT','encerramentoT','culto','data','abertura','horaAbertura','palavraAbertura','temaAbertura','dirigente','pregador','palavra','tema','encerramento','horaFim','obs','porteiro1','porteiro2'];
+const CHAVE='ieadao_v4',CHAVE_HIST='ieadao_historico_v2',CHAVE_IGREJA='ieadao_igreja';
+const $=id=>document.getElementById(id);
+function hoje(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+function init(){const e={cont:{}};CAMPOS.forEach(c=>e[c]='');e.data=hoje();GRUPOS.forEach(g=>SEXOS.forEach(s=>e.cont[g[0]+'_'+s[0]]=0));return e;}
+function ler(k,def){try{return JSON.parse(localStorage.getItem(k))||def;}catch(x){return def;}}
+function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(x){alert('Não foi possível guardar.');return false;}}
+const dataPT=d=>d?d.split('-').reverse().join('/'):'';
+let estado=Object.assign(init(),ler(CHAVE,{}));
+const save=()=>gravar(CHAVE,estado);
+// novos convertidos não entram no total (já contados no seu grupo)
+function total(cont,s){let t=0;GRUPOS.forEach(g=>{if(g[0]==='convertidos')return;SEXOS.forEach(x=>{if(!s||x[0]===s)t+=cont[g[0]+'_'+x[0]]||0;});});return t;}
+const soma=(cont,g)=>(cont[g+'_h']||0)+(cont[g+'_m']||0);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+const ICONES={"igreja": "<svg viewBox=\"0 0 24 24\"> <path d=\"M10 9h4\" /> <path d=\"M12 7v5\" /> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /> <path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\" /> <path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\" /> </svg> ", "calendario": "<svg viewBox=\"0 0 24 24\"> <path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> </svg> "};
+function icone(n){const i=el('span','ic');i.innerHTML=ICONES[n];return i;}
+function contar(n){const fim=+n.textContent;if(!fim||matchMedia('(prefers-reduced-motion:reduce)').matches)return;let t0;const f=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/600);n.textContent=Math.round(fim*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+function aviso(t){const a=$('aviso');a.textContent=t;a.classList.add('ver');clearTimeout(a.t);a.t=setTimeout(()=>a.classList.remove('ver'),2200);}
+function linha(pai,a,b){const d=el('div','linha-res');d.append(el('span','',a),el('b','',b===''?'—':b));pai.appendChild(d);}
+function atualizar(){
+  for(const k in estado.cont){const i=$('v-'+k);if(i&&i!==document.activeElement)i.value=estado.cont[k];}
+  GRUPOS.forEach(g=>$('s-'+g[0]).textContent=soma(estado.cont,g[0]));
+  $('totalGeral').textContent=total(estado.cont);
+  $('totalGenero').textContent=total(estado.cont,'h')+' / '+total(estado.cont,'m');
+}
+function definir(k,v){estado.cont[k]=Math.max(0,Math.min(99999,parseInt(v,10)||0));save();atualizar();}
+function montar(){
+  GRUPOS.forEach(g=>{
+    const c=el('div','cartao grupo'),h=el('h3'),s=el('b','','0');s.id='s-'+g[0];h.append(el('span','',g[1]),s);c.appendChild(h);
+    SEXOS.forEach(x=>{
+      const k=g[0]+'_'+x[0],f=el('div','fila'),q=el('div','conta'),menos=el('button','','−'),mais=el('button','','+'),i=el('input');
+      i.id='v-'+k;i.type='number';i.inputMode='numeric';i.min=0;
+      menos.onclick=()=>definir(k,(estado.cont[k]||0)-1);mais.onclick=()=>definir(k,(estado.cont[k]||0)+1);
+      i.oninput=()=>definir(k,i.value);i.onfocus=()=>i.select();i.onblur=atualizar;
+      q.append(menos,i,mais);f.append(el('span','',x[1]),q);c.appendChild(f);
+    });
+    $('contadores').appendChild(c);
+  });
+}
+function opcoes(id,lista){const s=$(id);s.add(new Option('Escolher…',''));lista.forEach(o=>s.add(new Option(o,o)));}
+opcoes('cultoSel',CULTOS);PESSOAS.forEach(k=>opcoes(k+'T',FUNCOES));
+function campos(){
+  $('culto').style.display=estado.cultoSel==='Outro'?'block':'none';
+  PESSOAS.forEach(k=>{const f=estado[k+'T'],i=$(k);i.style.display=f||estado[k]?'block':'none';i.placeholder=f&&f!=='Outro'?'Nome do '+(/a$/.test(f)&&f!=='Evangelista'?'(a) '+f:f):'Nome';if(f==='Diaconisa'||f==='Obreira')i.placeholder='Nome da '+f;});
+}
+function mostrar(){
+  // fichas antigas, com o culto escrito à mão
+  if(!estado.cultoSel&&estado.culto)estado.cultoSel=CULTOS.includes(estado.culto)?estado.culto:'Outro';
+  CAMPOS.forEach(c=>$(c).value=estado[c]||'');campos();atualizar();
+}
+CAMPOS.forEach(c=>$(c).addEventListener('input',()=>{estado[c]=$(c).value;save();campos();}));
+function irPara(a,voltando){
+
+  const bs=[...document.querySelectorAll('nav button')],pos=bs.findIndex(x=>x.dataset.a===a);
+  bs.forEach((x,i)=>x.classList.toggle('ativa',i===pos));$('marca').style.opacity=pos<0?0:1;if(pos>=0)$('marca').style.transform='translateX('+pos*100+'%)';
+  document.querySelectorAll('.painel').forEach(x=>x.classList.toggle('ativo',x.id==='p-'+a));
+  if(a==='rel'){resumo();historico();}if(a==='inicio')painel();if(a==='def')definicoes();if(a==='chamada')abrirChamada();if(a==='sede')painelSede();window.scrollTo(0,0);
+  // o botão "voltar" do telefone regressa ao ecrã anterior
+  if(!voltando&&(history.state||'inicio')!==a)history.pushState(a,'');
+}
+window.addEventListener('popstate',e=>{if(document.body.classList.contains('bloq'))return;$('config').style.display=igreja().cong?'none':'block';irPara(e.state||'inicio',true);});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>irPara(b.dataset.a));
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irPara(b.dataset.ir));
+$('abrirDef').onclick=()=>irPara('def');
+const ficha=()=>ler(CHAVE_HIST,[]).slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||b.id-a.id);
+function abrirCulto(r){const n=JSON.parse(JSON.stringify(r));n.idHist=n.id;delete n.id;estado=Object.assign(init(),n);save();mostrar();irPara('culto');}
+function item(r,apagar){
+  const c=el('div','item'),i=el('div');
+  i.append(document.createTextNode(nomeCulto(r)||'Culto'),el('span','',dataPT(r.data)+' · '+total(r.cont)+' participantes'));
+  c.append(icone('calendario'),i);i.onclick=()=>abrirCulto(r);
+  if(apagar){const x=el('button','apagar','Apagar');x.onclick=()=>{if(!confirm('Apagar este culto?'))return;gravar(CHAVE_HIST,ler(CHAVE_HIST,[]).filter(y=>y.id!==r.id));historico();};c.appendChild(x);}
+  else c.appendChild(el('em','','›'));
+  return c;
+}
+function painel(){
+  const l=ficha(),mes=hoje().slice(0,7),doMes=l.filter(r=>(r.data||'').startsWith(mes)),u=l[0];
+  const h=$('heroi');h.innerHTML='';const d=el('div');
+  d.append(el('small','',u?'Último culto':'Bem-vindo'),el('b','',u?total(u.cont):'0'),el('span','',u?(nomeCulto(u)||'Culto')+' · '+dataPT(u.data):'Ainda não há cultos guardados'));
+  h.appendChild(d);contar(d.querySelector('b'));
+  avisoInicio();
+  const k=$('kpis');k.innerHTML='';
+  [['Cultos',l.length],['Média',l.length?Math.round(l.reduce((a,r)=>a+total(r.cont),0)/l.length):0],['Convertidos',l.reduce((a,r)=>a+soma(r.cont,'convertidos'),0)]].forEach(x=>{
+    const c=el('div'),n=el('b','',x[1]);c.append(n,el('small','',x[0]));k.appendChild(c);contar(n);});
+  const g=$('grafico');g.innerHTML='';
+  if(!l.length)g.appendChild(el('p','vazio','O gráfico aparece depois do primeiro culto.'));
+  else{const ult=l.slice(0,6).reverse(),max=Math.max(1,...ult.map(r=>total(r.cont))),b=el('div','barras');
+    ult.forEach(r=>{const c=el('div'),i=el('i');i.style.height=Math.max(6,Math.round(total(r.cont)/max*100))+'px';c.append(el('b','',total(r.cont)),i,el('span','',dataPT(r.data).slice(0,5)));b.appendChild(c);});g.appendChild(b);}
+  const re=$('recentes');re.innerHTML='';
+  if(!l.length)re.appendChild(el('p','vazio','Toque num tipo de culto para começar.'));
+  else{const c=el('div','lista');l.slice(0,3).forEach(r=>c.appendChild(item(r)));re.appendChild(c);}
+}
+document.querySelectorAll('[data-culto]').forEach(b=>b.onclick=()=>{
+  const usada=estado.cultoSel||estado.abertura||total(estado.cont)>0;
+  if(usada&&!confirm('Começar um culto novo? A ficha por guardar será limpa.'))return;
+  estado=init();estado.cultoSel=b.dataset.culto;save();mostrar();irPara('culto');
+});
+function resumo(){
+  const r=$('resumo');r.innerHTML='';
+  [['Culto',nomeCulto(estado)],['Data',dataPT(estado.data)],['Início',estado.horaAbertura],['Fim',estado.horaFim],['Abertura',quem(estado,'abertura')],['Dirigente',quem(estado,'dirigente')],['Pregador(a)',quem(estado,'pregador')],['Encerramento',quem(estado,'encerramento')],['Homens',total(estado.cont,'h')],['Mulheres',total(estado.cont,'m')],['Total',total(estado.cont)],['Novos convertidos',soma(estado.cont,'convertidos')]].forEach(x=>linha(r,x[0],x[1]));
+}
+function historico(){
+  const div=$('histLista'),q=$('busca').value.trim().toLowerCase();div.innerHTML='';
+  const l=ficha().filter(r=>(nomeCulto(r)+' '+dataPT(r.data)+' '+quem(r,'pregador')).toLowerCase().includes(q));
+  if(!l.length){div.appendChild(el('p','vazio',q?'Nada encontrado.':'Ainda não há cultos guardados.'));return;}
+  const c=el('div','lista');l.forEach(r=>c.appendChild(item(r,true)));div.appendChild(c);
+}
+$('busca').oninput=historico;
+$('guardar').onclick=()=>{
+  const l=ler(CHAVE_HIST,[]),id=estado.idHist&&l.some(r=>r.id===estado.idHist)?estado.idHist:Date.now();
+  const r=JSON.parse(JSON.stringify(estado));delete r.idHist;r.id=id;
+  const n=l.filter(x=>x.id!==id);n.unshift(r);
+  if(gravar(CHAVE_HIST,n)){estado.idHist=id;save();historico();aviso('Culto guardado');}
+};
+$('novo').onclick=()=>{if(!confirm('Limpar a ficha deste culto?'))return;estado=init();save();mostrar();irPara('culto');};
+// definições
+function definicoes(){$('senhaEstado').textContent='Alterar';const i=igreja();$('defNome').textContent=i.cong?i.cong+' · Zona '+i.zona:'Por preencher';$('defIntro').classList.toggle('on',ler('ieadao_intro',1)===1);}
+$('defIntro').onclick=()=>{gravar('ieadao_intro',ler('ieadao_intro',1)===1?0:1);definicoes();};
+$('apagarTudo').onclick=()=>{if(!confirm('Apagar TODOS os cultos guardados? Não é possível recuperar sem cópia de segurança.'))return;gravar(CHAVE_HIST,[]);delete estado.idHist;save();aviso('Histórico apagado');};
+async function entregar(nome,base64,tipo,partilhar){
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  if(!(P&&P.Filesystem&&P.Share)){
+    const bin=Uint8Array.from(atob(base64),c=>c.charCodeAt(0)),f=new File([bin],nome,{type:tipo});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:nome});}
+      catch(x){if(x.name==='NotAllowedError')botaoFicheiro(f);else if(x.name!=='AbortError')falha(x);}
+      return;}
+    const a=el('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.appendChild(a);a.click();a.remove();return;}
+  await P.Filesystem.writeFile({path:nome,data:base64,directory:'CACHE'});
+  const uri=(await P.Filesystem.getUri({directory:'CACHE',path:nome})).uri;
+  if(!partilhar&&P.FileOpener){try{await P.FileOpener.openFile({path:uri,mimeType:tipo,contentType:tipo});return;}catch(x){}}
+  await P.Share.share({title:nome,url:uri});
+}
+const falha=x=>{if(!/cancel/i.test(x.message||''))alert('Não foi possível concluir: '+(x.message||x));};
+$('exportar').onclick=async()=>{
+  if(senha()){const s=await pedirSenha('Senha para copiar os dados');if(s===null)return;if(await resumoSenha(s)!==senha()){alert('Senha errada.');return;}}
+  const t=JSON.stringify({app:'IEADAO',igreja:igreja(),historico:ler(CHAVE_HIST,[]),membros:ler(K_M,[]),chamadas:ler(K_C,[]),filiais:ler(K_F,{})});
+  const b=new TextEncoder().encode(t);let s='';b.forEach(x=>s+=String.fromCharCode(x));
+  entregar('IEADAO_copia_'+hoje()+'.json',btoa(s),'application/json',true).catch(falha);
+};
+$('importar').onclick=()=>$('ficheiro').click();
+$('ficheiro').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(d.app!=='IEADAO'||!Array.isArray(d.historico))throw 0;
+    const l=ler(CHAVE_HIST,[]),ids=new Set(l.map(r=>r.id));let n=0;
+    d.historico.forEach(r=>{if(!r||typeof r.id!=='number'||!r.cont||ids.has(r.id))return;const o=Object.assign(init(),r);for(const k in o.cont)o.cont[k]=parseInt(o.cont[k],10)||0;CAMPOS.forEach(c=>o[c]=String(o[c]||''));l.push(o);ids.add(r.id);n++;});
+    gravar(CHAVE_HIST,l);
+    const junta=(k,novos,valido)=>{const t=ler(k,[]),tem=new Set(t.map(r=>r.id));(Array.isArray(novos)?novos:[]).forEach(r=>{if(r&&typeof r.id==='number'&&!tem.has(r.id)&&valido(r))t.push(r);});gravar(k,t);};
+    junta(K_M,d.membros,r=>typeof r.nome==='string');
+    junta(K_C,d.chamadas,r=>typeof r.data==='string'&&typeof r.culto==='string'&&Array.isArray(r.membros)&&Array.isArray(r.presentes));
+    if(d.filiais&&typeof d.filiais==='object')gravar(K_F,Object.assign({},d.filiais,ler(K_F,{})));
+    if(!igreja().cong&&d.igreja&&d.igreja.cong){gravar(CHAVE_IGREJA,d.igreja);mostrarIgreja();definicoes();}
+    aviso(n+' culto(s) recuperado(s)');
+  }catch(x){alert('Este ficheiro não é uma cópia de segurança do IEADAO.');}
+};
+// congregação
+const igreja=()=>ler(CHAVE_IGREJA,{});
+function mostrarIgreja(){const i=igreja();$('nomeCong').textContent=i.cong?i.cong+' · Zona '+i.zona:'Alfa e Ômega';}
+function abrirConfig(){const i=igreja();$('cfgCancelar').style.display=i.cong?'block':'none';$('cfgCong').value=i.cong||'';$('cfgZona').value=i.zona||'';$('cfgEnd').value=i.end||'';$('config').style.display='block';}
+$('defCong').onclick=abrirConfig;$('cfgCancelar').onclick=()=>$('config').style.display='none';
+$('cfgGuardar').onclick=()=>{
+  const cong=$('cfgCong').value.trim(),zona=$('cfgZona').value.trim().replace(/^zona\s+/i,'');
+  if(!cong||!zona){alert('Preencha a congregação e a zona.');return;}
+  if(gravar(CHAVE_IGREJA,{cong,zona,end:$('cfgEnd').value.trim()})){$('config').style.display='none';mostrarIgreja();definicoes();}
+};
+$('entrar').onclick=()=>$('intro').classList.add('sai');
+if(ler('ieadao_intro',1)===0)$('intro').style.display='none';
+// ===== PDF =====
+function imagem(src){return new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);ok(c.toDataURL('image/png'));};i.onerror=()=>ok(null);i.src=src;});}
+function criarDoc(logo,agua){
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  const AZUL=[20,33,61],OURO=[184,135,43],CINZA=[107,114,128],L=14,R=196,ig=igreja();
+  const cor=c=>doc.setTextColor(c[0],c[1],c[2]),enche=c=>doc.setFillColor(c[0],c[1],c[2]),traco=(c,w)=>{doc.setDrawColor(c[0],c[1],c[2]);doc.setLineWidth(w);};
+  const fonte=(f,s,t)=>{doc.setFont(f,s);doc.setFontSize(t);};
+  // escreve encolhendo a letra até caber
+  const cabe=(v,x,y,w,t,op)=>{v=String(v==null?'':v).replace(/\s+/g,' ');doc.setFontSize(t);while(t>5&&doc.getTextWidth(v)>w){t-=0.5;doc.setFontSize(t);}doc.text(v,x,y,op);};
+  if(agua)doc.addImage(agua,'PNG',25,82,160,160);
+  // cabeçalho
+  enche(AZUL);doc.rect(0,0,210,42,'F');enche(OURO);doc.rect(0,42,210,1.6,'F');
+  doc.setFillColor(255,255,255);doc.circle(29,21,15.5,'F');traco(OURO,0.8);doc.circle(29,21,15.5,'S');
+  if(logo)doc.addImage(logo,'PNG',15.5,7.5,27,27);
+  doc.setTextColor(255,255,255);fonte('helvetica','normal',9);doc.text('IGREJA EVANGÉLICA ASSEMBLEIA DE DEUS',50,13);
+  cor([233,190,100]);fonte('times','bold',25);doc.text('Alfa e Ômega',50,23.5);
+  doc.setTextColor(255,255,255);fonte('helvetica','bold',11);cabe(ig.cong?'Congregação '+ig.cong+'   |   Zona '+ig.zona:'',50,32,146,11);
+  cor(AZUL);fonte('times','bold',17);doc.text('Estatística de Cultos e Eventos',105,53.5,{align:'center'});
+  cor(OURO);fonte('times','italic',10);doc.text('Números 1:1-4',105,59,{align:'center'});
+  const campo=(rot,v,x,y,w)=>{cor(CINZA);fonte('helvetica','bold',7);doc.text(rot.toUpperCase(),x,y);cor(AZUL);fonte('helvetica','normal',11);cabe(v||'',x,y+5,w,11);traco([190,195,205],0.2);doc.line(x,y+6.6,x+w,y+6.6);};
+  const seccao=(t,y)=>{enche(OURO);doc.rect(L,y-4,1.6,5.4,'F');cor(AZUL);fonte('helvetica','bold',10.5);doc.text(t.toUpperCase(),L+4,y);traco([220,200,160],0.3);doc.line(L+8+doc.getTextWidth(t.toUpperCase()),y-1.3,R,y-1.3);};
+  campo('Culto / evento',nomeCulto(estado),L,65,90);campo('Data',dataPT(estado.data),110,65,34);campo('Início',estado.horaAbertura,150,65,20);campo('Fim',estado.horaFim,176,65,20);
+  campo('Abertura',quem(estado,'abertura'),L,76,182);
+  campo('Palavra de abertura (Livro, Cap. e Vers.)',estado.palavraAbertura,L,87,88);campo('Tema / abertura',estado.temaAbertura,108,87,88);
+  campo('Dirigente',quem(estado,'dirigente'),L,98,182);
+  // participação
+  seccao('Participação',115);
+  [0,1,2,3,4,5].forEach(n=>{
+    const g=GRUPOS[n],x=L+(n%3)*62,y=119+Math.floor(n/3)*27,w=58;
+    enche(AZUL);doc.roundedRect(x,y,w,8,1.5,1.5,'F');doc.rect(x,y+5,w,3,'F');
+    doc.setTextColor(255,255,255);fonte('helvetica','bold',9);doc.text(g[1],x+3,y+5.4);
+    cor([233,190,100]);doc.text(String(soma(estado.cont,g[0])),x+w-3,y+5.4,{align:'right'});
+    traco([200,205,215],0.3);doc.roundedRect(x,y,w,24,1.5,1.5,'S');doc.line(x+w/2,y+10,x+w/2,y+22);
+    SEXOS.forEach((s,i)=>{const cx=x+w/4+i*w/2;cor(AZUL);fonte('helvetica','bold',17);doc.text(String(estado.cont[g[0]+'_'+s[0]]||0),cx,y+17,{align:'center'});cor(CINZA);fonte('helvetica','normal',7.5);doc.text(s[1],cx,y+21.5,{align:'center'});});
+  });
+  enche(OURO);doc.roundedRect(L,174,182,11,1.5,1.5,'F');doc.setTextColor(255,255,255);
+  fonte('helvetica','bold',11);doc.text('TOTAL DE PARTICIPANTES:  '+total(estado.cont),L+5,181);
+  fonte('helvetica','normal',10);doc.text('Homens '+total(estado.cont,'h')+'    Mulheres '+total(estado.cont,'m'),R-5,181,{align:'right'});
+  seccao('Pregação e encerramento',196);
+  campo('Pregador(a)',quem(estado,'pregador'),L,202,182);
+  campo('Palavra (Livro, Cap. e Vers.)',estado.palavra,L,213,88);campo('Tema',estado.tema,108,213,88);
+  campo('Encerramento',quem(estado,'encerramento'),L,224,182);
+  cor(CINZA);fonte('helvetica','bold',7);doc.text('OBSERVAÇÕES',L,235);
+  traco([200,205,215],0.3);doc.roundedRect(L,237,182,19,1.5,1.5,'S');
+  cor(AZUL);let t=10.5,p;do{fonte('helvetica','normal',t);p=doc.splitTextToSize(estado.obs||'',176);t-=0.5;}while(p.length*(t+0.5)*0.42>16&&t>4);
+  if(estado.obs)doc.text(p,L+3,242);
+  campo('Porteiro / recepção 1',estado.porteiro1,L,263,88);campo('Porteiro / recepção 2',estado.porteiro2,108,263,88);
+  enche(AZUL);doc.rect(0,277,210,20,'F');enche(OURO);doc.rect(0,276,210,1,'F');
+  doc.setTextColor(255,255,255);fonte('helvetica','normal',8);
+  cabe('Igreja Sede: Av. Eduardo Mondlane, N.º 1704 – Cidade de Maputo',105,285,186,8,{align:'center'});
+  if(ig.end){doc.setFont('helvetica','normal');cabe('Igreja Local: '+ig.end,105,290.5,186,8,{align:'center'});}
+  return doc;
+}
+async function fazerPDF(partilhar){
+  try{const doc=criarDoc(await imagem('logo.png'),await imagem('agua.png'));
+    await entregar('IEADAO_'+(estado.data||'culto')+'.pdf',doc.output('datauristring').split(',')[1],'application/pdf',partilhar);}catch(x){falha(x);}
+}
+$('partilhar').onclick=()=>fazerPDF(true);$('gerar').onclick=()=>fazerPDF(false);
+function docMes(mes,lista,logo,agua){
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),ig=igreja(),L=14;
+  const nomes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const cols=[['Data',L+3],['Culto / evento',L+27],['Homens',126],['Mulheres',146],['Total',167],['Conv.',185]];
+  let y;
+  const topo=()=>{
+    if(agua)doc.addImage(agua,'PNG',25,82,160,160);
+    doc.setFillColor(20,33,61);doc.rect(0,0,210,38,'F');doc.setFillColor(184,135,43);doc.rect(0,38,210,1.6,'F');
+    doc.setFillColor(255,255,255);doc.circle(27,19,14,'F');if(logo)doc.addImage(logo,'PNG',14.5,6.5,25,25);
+    doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(19);doc.text('Relatório de '+nomes[+mes.slice(5)-1]+' de '+mes.slice(0,4),48,17);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(doc.splitTextToSize('Congregação '+(ig.cong||'')+'   |   Zona '+(ig.zona||''),148)[0],48,26);
+    doc.setFillColor(20,33,61);doc.rect(L,48,182,9,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);cols.forEach(c=>doc.text(c[0],c[1],54));
+    y=64;doc.setTextColor(20,33,61);
+  };
+  const linhaT=(v,forte)=>{if(y>280){doc.addPage();topo();}doc.setFont('helvetica',forte?'bold':'normal');doc.setFontSize(9.5);v.forEach((t,i)=>doc.text(String(t),cols[i][1],y));doc.setDrawColor(215,219,228);doc.line(L,y+3,196,y+3);y+=9;};
+  topo();const s=[0,0,0,0];
+  lista.forEach(r=>{const n=[total(r.cont,'h'),total(r.cont,'m'),total(r.cont),soma(r.cont,'convertidos')];n.forEach((x,i)=>s[i]+=x);linhaT([dataPT(r.data),doc.splitTextToSize(nomeCulto(r)||'Culto',80)[0],...n]);});
+  linhaT(['Total',lista.length+' culto(s)',...s],true);
+  linhaT(['Média','por culto',...s.slice(0,3).map(x=>Math.round(x/lista.length)),''],true);
+  return doc;
+}
+$('mes').value=hoje().slice(0,7);
+$('pdfMes').onclick=async()=>{
+  const m=$('mes').value,l=ficha().filter(r=>m&&(r.data||'').startsWith(m)).reverse();
+  if(!l.length){alert('Não há cultos guardados nesse mês.');return;}
+  try{const d=docMes(m,l,await imagem('logo.png'),await imagem('agua.png'));await entregar('IEADAO_mes_'+m+'.pdf',d.output('datauristring').split(',')[1],'application/pdf',true);}catch(x){falha(x);}
+};
+// ===== chamada de presenças =====
+const K_M='ieadao_membros',K_C='ieadao_chamadas',K_F='ieadao_filiais';
+const membros=()=>ler(K_M,[]).slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+const chamadas=()=>ler(K_C,[]).slice().sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
+let presentes=new Set(),porGuardar=false,filtro='todos';
+CULTOS.forEach(c=>$('chCulto').add(new Option(c,c)));$('chData').value=hoje();
+const actual=()=>chamadas().find(c=>c.data===$('chData').value&&c.culto===$('chCulto').value);
+function carregarChamada(){const c=actual();presentes=new Set(c?c.presentes:[]);porGuardar=false;listaChamada();assiduidade();}
+function abrirChamada(){if(porGuardar){listaChamada();assiduidade();}else carregarChamada();}
+['chData','chCulto'].forEach(i=>$(i).onchange=()=>{if(porGuardar&&!confirm('Há marcas por guardar. Mudar mesmo assim?'))return;carregarChamada();});
+function totaisCartao(id,pares){const d=$(id);d.innerHTML='';pares.forEach(p=>{const c=el('div');c.append(el('b','',p[1]),el('small','',p[0]));d.appendChild(c);});}
+function listaChamada(){
+  estadoChamada();
+  const todos=membros(),q=$('chBusca').value.trim().toLowerCase(),d=$('chLista'),n=todos.filter(m=>presentes.has(m.id)).length;
+  totaisCartao('chTotais',[['Membros',todos.length],['Presentes',n],['Ausentes',todos.length-n]]);
+  d.innerHTML='';
+  if(!todos.length){d.appendChild(el('p','vazio','Acrescente os membros em baixo para começar a chamada.'));return;}
+  const l=el('div','lista');
+  todos.filter(m=>m.nome.toLowerCase().includes(q)).forEach(m=>{
+    const b=el('button','item'+(presentes.has(m.id)?' sim':'')),t=el('div','',m.nome);
+    b.append(el('i','marca',presentes.has(m.id)?'✓':''),t);
+    b.onclick=()=>{presentes.has(m.id)?presentes.delete(m.id):presentes.add(m.id);porGuardar=true;listaChamada();};
+    l.appendChild(b);
+  });
+  d.appendChild(l);
+}
+$('chBusca').oninput=listaChamada;
+const nasc=v=>{const m=/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/.exec(String(v||'').trim());if(!m)return '';const d=+m[1],x=+m[2];if(x<1||x>12||d<1||d>new Date(2028,x,0).getDate())return '';return String(d).padStart(2,'0')+'/'+String(x).padStart(2,'0');};
+const tel=v=>String(v||'').replace(/[^\d+]/g,'').slice(0,16);
+$('addMembros').onclick=()=>{
+  const l=ler(K_M,[]),tem=new Set(l.map(m=>m.nome.toLowerCase()));let id=Date.now(),n=0,maus=0;
+  $('novos').value.split('\n').forEach(x=>{const p=x.split(/[;\t]/),nome=p[0].replace(/\s+/g,' ').trim().slice(0,80);
+    if(!nome||tem.has(nome.toLowerCase()))return;if(p[2]&&p[2].trim()&&!nasc(p[2]))maus++;
+    l.push({id:id++,nome,tel:tel(p[1]),nasc:nasc(p[2])});tem.add(nome.toLowerCase());n++;});
+  if(gravar(K_M,l)){$('novos').value='';listaChamada();assiduidade();aviso(n+' membro(s) acrescentado(s)'+(maus?' · '+maus+' data(s) não reconhecida(s)':''));}
+};
+let editar=null;
+function abrirPessoa(m){editar=m.id;$('mNome').value=m.nome;$('mTel').value=m.tel||'';$('mNasc').value=m.nasc||'';$('pessoa').style.display='block';}
+$('mCancelar').onclick=()=>$('pessoa').style.display='none';
+$('mGuardar').onclick=()=>{
+  const nome=$('mNome').value.trim(),n=$('mNasc').value.trim();
+  if(!nome){alert('Escreva o nome.');return;}if(n&&!nasc(n)){alert('Escreva o aniversário como dia/mês, por exemplo 25/03.');return;}
+  if(gravar(K_M,ler(K_M,[]).map(m=>m.id===editar?Object.assign(m,{nome,tel:tel($('mTel').value),nasc:nasc(n)}):m))){$('pessoa').style.display='none';listaChamada();assiduidade();}
+};
+// ===== cuidar: ausentes e aniversários =====
+function contactos(m,texto){
+  const d=el('div','accoes'),n=tel(m.tel);
+  if(!n){const b=el('a','','Juntar telefone');b.onclick=()=>abrirPessoa(m);b.href='javascript:void 0';d.appendChild(b);return d;}
+  let w=n.replace(/^\+|^00/,'');if(w.length===9&&w[0]==='8')w='258'+w;
+  [['Ligar','tel:'+n],['SMS','sms:'+n+'?body='+encodeURIComponent(texto)],['WhatsApp','https://wa.me/'+w+'?text='+encodeURIComponent(texto)]].forEach(x=>{const a=el('a','',x[0]);a.href=x[1];d.appendChild(a);});
+  return d;
+}
+function diasPara(dm){const [d,m]=dm.split('/').map(Number),h=new Date();h.setHours(0,0,0,0);let p=new Date(h.getFullYear(),m-1,d);if(p<h)p=new Date(h.getFullYear()+1,m-1,d);return Math.round((p-h)/864e5);}
+function bloco(titulo,linhas,nada){
+  const d=$('cuidar');d.appendChild(el('h2','',titulo));
+  if(!linhas.length){d.appendChild(el('p','vazio',nada));return;}
+  const c=el('div','lista');
+  linhas.forEach(x=>{const i=el('div','cuida');i.append(el('b','',x.m.nome),el('span','',x.s),contactos(x.m,x.t));c.appendChild(i);});d.appendChild(c);
+}
+const ausentes=()=>membros().map(m=>({m,h:historia(m)})).filter(x=>x.h.faltas>=3).sort((a,b)=>b.h.faltas-a.h.faltas);
+function cuidar(){
+  $('cuidar').innerHTML='';const ig=igreja(),casa=ig.cong?'da congregação '+ig.cong:'da igreja';
+  bloco('Ausentes há 3 ou mais chamadas',ausentes().map(x=>({m:x.m,s:'Falta há '+x.h.faltas+' chamadas seguidas',t:'A paz do Senhor, '+x.m.nome+'. Temos sentido a sua falta nos cultos '+casa+'. Está tudo bem consigo?'})),'Ninguém para visitar.');
+  const an=membros().filter(m=>m.nasc).map(m=>({m,f:diasPara(m.nasc)})).filter(x=>x.f<=7).sort((a,b)=>a.f-b.f);
+  bloco('Aniversários da semana',an.map(x=>({m:x.m,s:x.f===0?'É hoje':x.f===1?'É amanhã':'Em '+x.f+' dias, a '+x.m.nasc,t:'A paz do Senhor, '+x.m.nome+'. A família '+casa+' deseja-lhe um feliz aniversário. Que Deus continue a abençoar a sua vida.'})),'Sem aniversários nos próximos 7 dias.');
+}
+function avisoInicio(){const n=ausentes().length;$('chAviso').textContent=n?n+' para visitar':'Presenças e visitas';}
+$('chGuardar').onclick=()=>{
+  const todos=membros();if(!todos.length){alert('Acrescente primeiro os membros.');return;}
+  if(!$('chData').value){alert('Escolha a data.');return;}
+  const ant=actual(),r={id:ant?ant.id:Date.now(),data:$('chData').value,culto:$('chCulto').value,membros:todos.map(m=>m.id),presentes:todos.filter(m=>presentes.has(m.id)).map(m=>m.id)};
+  if(gravar(K_C,chamadas().filter(c=>c.id!==r.id).concat(r))){porGuardar=false;estadoChamada();assiduidade();aviso('Chamada guardada');}
+};
+function historia(m){
+  const l=chamadas().filter(c=>c.membros.includes(m.id)).slice(0,8);let faltas=0;
+  for(const c of l){if(c.presentes.includes(m.id))break;faltas++;}
+  return {n:l.length,sim:l.filter(c=>c.presentes.includes(m.id)).length,faltas};
+}
+function assiduidade(){
+  if($('s-visitar').classList.contains('on'))cuidar();
+  const d=$('assiduidade');d.innerHTML='';
+  const l=membros().map(m=>({m,h:historia(m)})).sort((a,b)=>b.h.faltas-a.h.faltas);
+  if(!l.length){d.appendChild(el('p','vazio','Sem membros.'));return;}
+  const c=el('div','lista');
+  l.forEach(x=>{
+    const i=el('div','item'),t=el('div','',x.m.nome),s=el('span',x.h.faltas>=3?'alerta':'',x.h.n?'Presente em '+x.h.sim+' de '+x.h.n+(x.h.faltas?' · falta há '+x.h.faltas:''):'Ainda sem chamadas');
+    const r=el('button','apagar','Retirar');r.onclick=()=>{if(!confirm('Retirar '+x.m.nome+' da lista?'))return;gravar(K_M,ler(K_M,[]).filter(y=>y.id!==x.m.id));listaChamada();assiduidade();};
+    t.appendChild(s);t.onclick=()=>abrirPessoa(x.m);i.append(t,r);c.appendChild(i);
+  });
+  d.appendChild(c);
+}
+function separador(s){document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s===s));document.querySelectorAll('.sub-p').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));if(s==='visitar')cuidar();}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>separador(b.dataset.s));
+// ===== PDF em tabela =====
+async function pdfTabela(titulo,sub,cab,larg,linhas,nome){
+  const logo=await imagem('logo.png'),agua=await imagem('agua.png'),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});let y;
+  const x=[];larg.reduce((a,w,i)=>(x[i]=a,a+w),14);
+  const corta=(t,w)=>doc.splitTextToSize(String(t),w-4)[0]||'';
+  const topo=()=>{
+    if(agua)doc.addImage(agua,'PNG',25,82,160,160);
+    doc.setFillColor(20,33,61);doc.rect(0,0,210,38,'F');doc.setFillColor(184,135,43);doc.rect(0,38,210,1.6,'F');
+    if(logo)doc.addImage(logo,'PNG',13,5,28,28);
+    doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(19);doc.text(titulo,48,17);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(corta(sub,152),48,26);
+    doc.setFillColor(20,33,61);doc.rect(14,48,182,9,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);cab.forEach((c,i)=>doc.text(c,x[i]+2,54));
+    y=64;doc.setTextColor(20,33,61);doc.setFont('helvetica','normal');
+  };
+  topo();
+  linhas.forEach(v=>{if(y>282){doc.addPage();topo();}doc.setFontSize(9.5);v.forEach((t,i)=>doc.text(corta(t,larg[i]),x[i]+2,y));doc.setDrawColor(215,219,228);doc.line(14,y+2.8,196,y+2.8);y+=8.4;});
+  await entregar(nome,doc.output('datauristring').split(',')[1],'application/pdf',true);
+}
+$('chPdf').onclick=()=>{
+  const todos=membros();if(!todos.length){alert('Não há membros na lista.');return;}
+  const ig=igreja(),n=todos.filter(m=>presentes.has(m.id)).length;
+  pdfTabela('Chamada de presenças',(ig.cong?'Congregação '+ig.cong+' · ':'')+$('chCulto').value+' · '+dataPT($('chData').value)+' · Presentes '+n+' de '+todos.length,
+    ['N.º','Nome','Presença'],[16,126,40],todos.map((m,i)=>[i+1,m.nome,presentes.has(m.id)?'Presente':'Ausente']),'IEADAO_chamada_'+$('chData').value+'.pdf').catch(falha);
+};
+// ===== Sede =====
+const num=v=>Math.max(0,parseInt(v,10)||0);
+const resumido=r=>({data:String(r.data||''),total:total(r.cont),conv:soma(r.cont,'convertidos')});
+const chave=i=>(i.cong+'|'+i.zona).toLowerCase();
+function congregacoes(){
+  const f=Object.assign({},ler(K_F,{})),ig=igreja();
+  if(ig.cong&&ler(CHAVE_HIST,[]).length)f[chave(ig)]={cong:ig.cong,zona:ig.zona,cultos:ler(CHAVE_HIST,[]).map(resumido)};
+  return Object.values(f);
+}
+function doMes(c,m){const l=c.cultos.filter(x=>x.data.startsWith(m));return {n:l.length,media:l.length?Math.round(l.reduce((a,x)=>a+x.total,0)/l.length):0,conv:l.reduce((a,x)=>a+x.conv,0)};}
+function mesMenos(m,k){const d=new Date(+m.slice(0,4),+m.slice(5)-1-k,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function variacao(a,b){if(!a.n||!b.n)return ['Sem mês anterior para comparar',''];const d=a.media-b.media;return d>0?['▲ Média subiu '+d,'sobe']:d<0?['▼ Média desceu '+(-d),'desce']:['Média igual',''];}
+function painelSede(){
+  const m=$('sedeMes').value||hoje().slice(0,7),l=congregacoes().map(c=>({c,a:doMes(c,m),b:doMes(c,mesMenos(m,1))})).sort((x,y)=>y.a.conv-x.a.conv||y.a.media-x.a.media);
+  totaisCartao('sedeTotais',[['Congregações',l.length],['Assistência média',l.reduce((s,x)=>s+x.a.media,0)],['Convertidos',l.reduce((s,x)=>s+x.a.conv,0)]]);
+  const g=$('sedeGraf'),meses=[5,4,3,2,1,0].map(k=>mesMenos(m,k)),v=meses.map(k=>l.reduce((s,x)=>s+doMes(x.c,k).conv,0)),max=Math.max(1,...v),b=el('div','barras');g.innerHTML='';
+  meses.forEach((k,i)=>{const c=el('div'),bar=el('i');bar.style.height=Math.max(3,Math.round(v[i]/max*100))+'px';c.append(el('b','',v[i]),bar,el('span','',k.slice(5)+'/'+k.slice(2,4)));b.appendChild(c);});g.appendChild(b);
+  const d=$('sedeLista');d.innerHTML='';
+  if(!l.length){d.appendChild(el('p','vazio','Ainda não há dados. Receba os ficheiros das congregações.'));return;}
+  const lista=el('div','lista');
+  l.forEach(x=>{const i=el('div','item'),t=el('div','',x.c.cong+' · Zona '+x.c.zona),vr=variacao(x.a,x.b);
+    t.append(el('span','',x.a.n+' culto(s) · média '+x.a.media+' · convertidos '+x.a.conv),el('span',vr[1],vr[0]));i.appendChild(t);
+    const k=chave(x.c);if(ler(K_F,{})[k]&&!(igreja().cong&&chave(igreja())===k)){const r=el('button','apagar','Retirar');r.onclick=()=>{if(!confirm('Retirar os dados de '+x.c.cong+'?'))return;const f=ler(K_F,{});delete f[k];gravar(K_F,f);painelSede();};i.appendChild(r);}lista.appendChild(i);});
+  d.appendChild(lista);
+}
+$('sedeMes').value=hoje().slice(0,7);$('sedeMes').onchange=painelSede;
+$('sedePdf').onclick=()=>{
+  const m=$('sedeMes').value||hoje().slice(0,7),l=congregacoes();if(!l.length){alert('Ainda não há dados.');return;}
+  pdfTabela('Relatório da Sede','Mês '+m.slice(5)+'/'+m.slice(0,4)+' · '+l.length+' congregação(ões)',['Congregação / zona','Cultos','Média','Média anterior','Convert.'],[82,22,24,32,22],
+    l.map(c=>{const a=doMes(c,m),b=doMes(c,mesMenos(m,1));return [c.cong+' · Zona '+c.zona,a.n,a.media,b.n?b.media:'—',a.conv];}),'IEADAO_sede_'+m+'.pdf').catch(falha);
+};
+function ficheiroJSON(nome,obj){const b=new TextEncoder().encode(JSON.stringify(obj));let s='';b.forEach(x=>s+=String.fromCharCode(x));return entregar(nome,btoa(s),'application/json',true);}
+$('sedeEnviar').onclick=()=>{
+  const ig=igreja(),l=ler(CHAVE_HIST,[]);
+  if(!ig.cong){abrirConfig();return;}if(!l.length){alert('Guarde pelo menos um culto antes de enviar.');return;}
+  ficheiroJSON('IEADAO_sede_'+ig.cong.replace(/[^\p{L}\p{N}]+/gu,'_')+'_'+hoje()+'.json',{app:'IEADAO',tipo:'sede',gerado:Date.now(),igreja:{cong:ig.cong,zona:ig.zona},cultos:l.map(resumido)}).catch(falha);
+};
+$('sedeImportar').onclick=()=>$('sedeFicheiro').click();
+$('sedeFicheiro').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';let ok=0,mau=0;
+  for(const f of fs){
+    try{
+      const d=JSON.parse(await f.text());if(d.app!=='IEADAO'||d.tipo!=='sede'||!d.igreja||!d.igreja.cong||!Array.isArray(d.cultos))throw 0;
+      const t=ler(K_F,{}),k=chave(d.igreja),g=num(d.gerado)||0;
+      if(!t[k]||g>=t[k].gerado)t[k]={cong:String(d.igreja.cong),zona:String(d.igreja.zona||''),gerado:g,cultos:d.cultos.map(x=>({data:String(x.data||''),total:num(x.total),conv:num(x.conv)}))};
+      if(gravar(K_F,t))ok++;
+    }catch(x){mau++;}
+  }
+  painelSede();aviso(ok+' congregação(ões) recebida(s)'+(mau?' · '+mau+' ficheiro(s) inválido(s)':''));
+};
+// ===== senha da chamada =====
+const K_S='ieadao_senha',senha=()=>ler(K_S,'');let aberto=false,saiu=0;
+async function resumoSenha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ieadao:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+let responde=null;
+function pedirSenha(titulo,esqueci,fixo){$('tCancelar').style.display=fixo?'none':'block';$('tTitulo').textContent=titulo;$('tSenha').value='';$('tEsqueci').style.display=esqueci?'block':'none';$('trinco').style.display='block';$('tSenha').focus();return new Promise(ok=>responde=ok);}
+function fecha(v){$('trinco').style.display='none';const f=responde;responde=null;if(f)f(v);}
+$('tOk').onclick=()=>{const s=$('tSenha').value;if(!/^\d{4}$/.test(s)){alert('A senha tem 4 algarismos.');return;}fecha(s);};
+$('tSenha').onkeydown=e=>{if(e.key==='Enter')$('tOk').onclick();};
+$('tCancelar').onclick=()=>fecha(null);
+$('tEsqueci').onclick=()=>{
+  if(!confirm('Para criar outra senha terá de pedir um novo código ao responsável. Os seus registos mantêm-se. Continuar?'))return;
+  gravar(K_S,'');gravar(K_A,'');gravar(K_D,'');fecha(null);mostrarPorta('vPedido');
+};
+$('defSenha').onclick=async()=>{
+  const s=await pedirSenha('Senha actual',true);if(s===null)return;if(await resumoSenha(s)!==senha()){alert('Senha errada.');return;}
+  const a=await pedirSenha('Nova senha');if(a===null)return;const b=await pedirSenha('Repita a nova senha');if(b===null)return;
+  if(a!==b){alert('As senhas não são iguais.');return;}
+  gravar(K_S,await resumoSenha(a));definicoes();aviso('Senha alterada');
+};
+// ===== acesso autorizado pelo responsável =====
+const PUB='BHM5OBoWMMNbN1IDbLFQVYczqeA4L4VjFKn4lMt4dyf4o9FFU7EekSoiwRozm+yOGH5zIF26iUPtcajMTHV2oCg=',K_A='ieadao_acesso',K_D='ieadao_aparelho',K_R='ieadao_resp',K_L='ieadao_autorizados';
+const de64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const em64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const texto64=o=>em64(new TextEncoder().encode(JSON.stringify(o))),ler64=s=>JSON.parse(new TextDecoder().decode(de64(s)));
+function aparelho(){let d=ler(K_D,'');if(!d){d=em64(crypto.getRandomValues(new Uint8Array(12)));gravar(K_D,d);}return d;}
+const EC={name:'ECDSA',namedCurve:'P-256'},ASS={name:'ECDSA',hash:'SHA-256'};
+// devolve a data de validade se o código for verdadeiro, deste telefone e não tiver expirado
+async function validar(t){
+  try{const m=/IEADAO-CODIGO:([\w-]+)\.([\w-]+)/.exec(String(t).replace(/\s+/g,''));if(!m)return null;
+    const k=await crypto.subtle.importKey('raw',de64(PUB),EC,false,['verify']);
+    if(!await crypto.subtle.verify(ASS,k,de64(m[2]),new TextEncoder().encode(m[1])))return null;
+    const d=ler64(m[1]);return d.d===aparelho()&&d.v>=hoje()?{v:d.v,c:'IEADAO-CODIGO:'+m[1]+'.'+m[2]}:null;
+  }catch(x){return null;}
+}
+function mostrarPorta(v){document.body.classList.add('bloq');$('porta').style.display='block';document.querySelectorAll('.vista').forEach(x=>x.classList.toggle('on',x.id===v));$('porta').scrollTop=0;}
+let trancando=false;
+async function abrirApp(){
+  if(trancando)return;trancando=true;
+  try{
+    document.body.classList.add('bloq');
+    if(!await validar(ler(K_A,''))){const i=igreja();if(!$('pCong').value){$('pCong').value=i.cong||'';$('pZona').value=i.zona||'';}mostrarPorta('vPedido');return;}
+    $('porta').style.display='none';
+    if(!senha()){
+      for(;;){const a=await pedirSenha('Crie a sua senha',false,true);if(a===null)return;const b=await pedirSenha('Repita a senha',false,true);if(b===null)return;
+        if(a===b){gravar(K_S,await resumoSenha(a));break;}alert('As senhas não são iguais.');}
+    }else{
+      for(;;){const s=await pedirSenha('Escreva a sua senha',true,true);if(s===null)return;if(await resumoSenha(s)===senha())break;alert('Senha errada.');}
+    }
+    document.body.classList.remove('bloq');aberto=true;painel();if(!igreja().cong)abrirConfig();
+  }finally{trancando=false;}
+}
+function pedido(){
+  const n=$('pNome').value.trim(),c=$('pCong').value.trim(),z=$('pZona').value.trim().replace(/^zona\s+/i,''),f=$('pFunc').value;
+  if(!n||!c||!z){alert('Preencha o nome, a congregação e a zona.');return null;}
+  if(!igreja().cong)gravar(CHAVE_IGREJA,{cong:c,zona:z,end:''});mostrarIgreja();
+  return 'Pedido de acesso à aplicação IEADAO\nNome: '+n+'\nCongregação: '+c+' (zona '+z+')\nFunção: '+f+'\n\nIEADAO-PEDIDO:'+texto64({d:aparelho(),n,c,z,f});
+}
+// se o iPhone exigir um novo toque para partilhar
+function botaoFicheiro(f){const b=el('button','prim','Toque para guardar '+f.name);b.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9999';
+  b.onclick=()=>{navigator.share({files:[f]}).catch(()=>{});b.remove();};document.body.appendChild(b);}
+async function mandar(t){
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  if(P&&P.Share){try{await P.Share.share({title:'IEADAO',text:t});}catch(x){falha(x);}}
+  else if(navigator.share){try{await navigator.share({text:t});}catch(x){if(x.name!=='AbortError')await copiar(t);}}
+  else await copiar(t);
+}
+async function copiar(t){
+  try{await navigator.clipboard.writeText(t);}catch(x){const a=el('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}
+  aviso('Copiado');
+}
+$('pEnviar').onclick=()=>{const t=pedido();if(t)mandar(t);};
+$('pCopiar').onclick=()=>{const t=pedido();if(t)copiar(t);};
+$('pActivar').onclick=async()=>{
+  const r=await validar($('pCodigo').value);
+  if(!r){alert('Este código não é válido para este telefone, ou já expirou.');return;}
+  gravar(K_A,r.c);$('pCodigo').value='';abrirApp();
+};
+// ===== área do responsável =====
+let chaveResp=null,dentro=false;
+function abrirResp(daApp){
+  dentro=daApp;chaveResp=null;mostrarPorta('vResp');$('rFrase').value='';$('rPedido').value='';$('rConfirma').innerHTML='';$('rConfirma').style.display='none';
+  $('rEntrar').style.display='block';$('rDentro').style.display='none';$('rCarregar').style.display=ler(K_R,null)?'none':'block';
+}
+$('pResp').onclick=()=>abrirResp(false);$('defResp').onclick=()=>abrirResp(true);
+$('rVoltar').onclick=()=>{chaveResp=null;if(dentro){$('porta').style.display='none';document.body.classList.remove('bloq');}else abrirApp();};
+$('rAbrir').onclick=async()=>{
+  try{
+    let f=ler(K_R,null);
+    if(!f){const x=$('rFicheiro').files[0];if(!x){alert('Escolha o ficheiro da chave.');return;}f=JSON.parse(await x.text());}
+    if(f.app!=='IEADAO'||f.tipo!=='admin')throw 0;
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('rFrase').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+    const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:de64(f.sal),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    chaveResp=await crypto.subtle.importKey('pkcs8',await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(f.iv)},aes,de64(f.dados)),EC,false,['sign']);
+    gravar(K_R,f);$('rFrase').value='';$('rEntrar').style.display='none';$('rDentro').style.display='block';listaAut();
+  }catch(x){alert('Ficheiro ou frase secreta errados.');}
+};
+async function codigo(d){
+  const v=new Date();v.setFullYear(v.getFullYear()+1);
+  const corpo=texto64({d,v:v.toISOString().slice(0,10)});
+  return {v:v.toISOString().slice(0,10),c:'IEADAO-CODIGO:'+corpo+'.'+em64(await crypto.subtle.sign(ASS,chaveResp,new TextEncoder().encode(corpo)))};
+}
+$('rGerar').onclick=()=>{
+  const c=$('rConfirma');let p;
+  try{p=ler64(/IEADAO-PEDIDO:([\w-]+)/.exec($('rPedido').value.replace(/\s+/g,' '))[1]);if(!p.d||!p.n)throw 0;}catch(x){alert('Não encontrei um pedido nesse texto.');return;}
+  c.innerHTML='';c.style.display='block';
+  linha(c,'Nome',String(p.n));linha(c,'Congregação',String(p.c)+' · zona '+String(p.z));linha(c,'Função',String(p.f));
+  const b=el('button','prim','Autorizar e enviar o código');b.style.marginTop='12px';
+  b.onclick=async()=>{const r=await codigo(String(p.d));
+    const l=ler(K_L,[]).filter(x=>x.d!==p.d);l.unshift({d:p.d,n:String(p.n),c:String(p.c),f:String(p.f),v:r.v});gravar(K_L,l);listaAut();
+    mandar('Acesso autorizado na aplicação IEADAO para '+p.n+', até '+dataPT(r.v)+'. Copie esta mensagem e cole na aplicação.\n\n'+r.c);};
+  c.appendChild(b);
+};
+function listaAut(){
+  const d=$('rLista'),l=ler(K_L,[]);d.innerHTML='';
+  if(!l.length){d.appendChild(el('p','vazio','Ainda ninguém.'));return;}
+  const c=el('div','lista');l.forEach(x=>{const i=el('div','item'),t=el('div','',x.n);t.appendChild(el('span','',x.c+' · '+x.f+' · até '+dataPT(x.v)));i.appendChild(t);c.appendChild(i);});d.appendChild(c);
+}
+$('rEste').onclick=async()=>{const r=await codigo(aparelho());gravar(K_A,r.c);chaveResp=null;aviso('Telefone activado');if(dentro){$('porta').style.display='none';document.body.classList.remove('bloq');}else abrirApp();};
+// volta a pedir a senha depois de um minuto fora da app
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){saiu=Date.now();return;}
+  if(aberto&&Date.now()-saiu>60000&&$('porta').style.display!=='block'){aberto=false;$('pessoa').style.display='none';fecha(null);abrirApp();}
+});
+// ===== apagar uma chamada =====
+function estadoChamada(){
+  const d=$('chEstado'),c=actual();d.innerHTML='';if(!c)return;
+  d.appendChild(document.createTextNode('Chamada já guardada neste dia e culto.'));
+  const b=el('button','','Apagar esta chamada');
+  b.onclick=()=>{if(!confirm('Apagar a chamada de '+dataPT(c.data)+' ('+c.culto+')?'))return;gravar(K_C,chamadas().filter(x=>x.id!==c.id));carregarChamada();aviso('Chamada apagada');};
+  d.appendChild(b);
+}
+// ===== guia em PDF =====
+$('guiaPdf').onclick=async()=>{
+  try{
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),logo=await imagem('logo.png');let y=50;
+    doc.setFillColor(20,33,61);doc.rect(0,0,210,36,'F');doc.setFillColor(184,135,43);doc.rect(0,36,210,1.6,'F');
+    if(logo)doc.addImage(logo,'PNG',13,4,28,28);
+    doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(21);doc.text('IEADAO — Como usar',48,21);
+    document.querySelectorAll('#p-ajuda h2').forEach(t=>{
+      doc.setTextColor(20,33,61);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(t.textContent,14,y);y+=7;
+      doc.setFont('helvetica','normal');doc.setFontSize(11);
+      t.nextElementSibling.querySelectorAll('li').forEach((li,i)=>{const p=doc.splitTextToSize((i+1)+'. '+li.textContent,176);doc.text(p,18,y);y+=p.length*5.4+1;});
+      y+=5;
+    });
+    await entregar('IEADAO_guia.pdf',doc.output('datauristring').split(',')[1],'application/pdf',true);
+  }catch(x){falha(x);}
+};
+montar();mostrar();mostrarIgreja();setTimeout(painel);history.replaceState('inicio','');abrirApp();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body></html>
