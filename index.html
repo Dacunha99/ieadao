@@ -138,6 +138,17 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
     <h2>Recebeu o código?</h2><div class="cartao"><label>Cole aqui a mensagem com o código</label><textarea id="pCodigo"></textarea><div class="passos"><button class="prim" id="pActivar">Activar</button></div></div>
     <button class="liga" id="pResp">Sou o responsável</button>
   </div>
+  <div id="vGeral" class="vista">
+    <h1>Relatório geral</h1>
+    <div class="cartao"><label style="margin-top:0">Mês</label><input type="month" id="gMes"><label>Congregação</label><select id="gCong"></select></div>
+    <p id="gQuando" class="vazio"></p>
+    <div class="cartao resumo3" id="gTotais"></div>
+    <div class="passos"><button class="sec" id="gActualizar">Actualizar</button><button class="prim" id="gPdf">Partilhar PDF</button></div>
+    <h2>Cultos</h2><div id="gCultos"></div>
+    <h2>Chamadas</h2><div id="gChamadas"></div>
+    <h2>Irmãos com acesso</h2><div id="gPessoas"></div>
+    <button class="liga" id="gVoltar">Voltar</button>
+  </div>
   <div id="vResp" class="vista">
     <h1>Autorizar um irmão</h1>
     <div class="cartao" id="rEntrar">
@@ -149,6 +160,10 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
       <div class="cartao"><label>Cole aqui o pedido recebido</label><textarea id="rPedido"></textarea><div class="passos"><button class="prim" id="rGerar">Ver pedido</button></div></div>
       <div class="cartao" id="rConfirma" style="margin-top:10px"></div>
       <div class="passos"><button class="sec" id="rEste">Activar este telefone</button></div>
+      <h2>Relatório geral</h2>
+      <div class="passos"><button class="prim" id="gAbrir">Ver o relatório geral</button></div>
+      <h2>Ligação à Google</h2>
+      <div class="cartao"><label>Endereço (termina em /exec)</label><input id="gUrl" type="url" autocapitalize="off" autocomplete="off"><label>Senha escrita no código da Google</label><input id="gSenha" type="password" autocomplete="off"><div class="passos"><button class="prim" id="gLigar">Guardar e testar</button></div><p id="gEstado" class="vazio"></p></div>
       <h2>Autorizados neste telefone</h2><div id="rLista"></div>
     </div>
     <button class="liga" id="rVoltar">Voltar</button>
@@ -270,6 +285,7 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
   <h2>Começar</h2><div class="cartao"><ol class="guia"><li>Toque em Entrar.</li><li>Envie o pedido de acesso ao responsável e cole o código que receber.</li><li>Crie a sua senha pessoal de 4 algarismos.</li><li>Escreva a congregação e a zona. Pode mudar depois nas Definições.</li></ol></div>
   <h2>Registar um culto</h2><div class="cartao"><ol class="guia"><li>No Início, toque no tipo de culto.</li><li>Preencha Culto, Participação e Pregação, tocando em Continuar.</li><li>Em Relatório, confira e toque em Guardar este culto.</li><li>Partilhar PDF envia a ficha pronta.</li></ol></div>
   <h2>Fazer a chamada</h2><div class="cartao"><ol class="guia"><li>No Início, abra Chamada de presenças.</li><li>Em Membros, escreva um por linha: nome; telefone; dia/mês.</li><li>Em Chamada, escolha a data e o culto, marque quem veio e guarde.</li><li>Em Visitar, veja os ausentes e os aniversários.</li></ol></div>
+  <h2>Envio ao responsável</h2><div class="cartao"><ol class="guia"><li>Registe o culto e a chamada como sempre, mesmo sem internet.</li><li>Quando houver internet, abra a aplicação: os dados são enviados.</li><li>Confirme em Definições: Envio ao responsável deve dizer Em dia.</li><li>O responsável vê tudo em Definições, Autorizar um irmão, Ver o relatório geral.</li></ol></div>
   <h2>Sede e congregações</h2><div class="cartao"><ol class="guia"><li>Na congregação: Painel da Sede, Enviar à Sede.</li><li>Na Sede: guarde o ficheiro no telefone e toque em Receber dados.</li><li>Sem internet, envie por Bluetooth ou Partilha rápida.</li></ol></div>
   <h2>Cuidar dos dados</h2><div class="cartao"><ol class="guia"><li>Nas Definições, faça uma cópia de segurança todos os meses.</li><li>Guarde a cópia fora do telefone.</li><li>Não diga a sua senha pessoal a ninguém.</li><li>Guarde contactos apenas com autorização dos irmãos.</li></ol></div>
   <div class="passos"><button class="prim" id="guiaPdf">Partilhar este guia em PDF</button></div>
@@ -278,7 +294,7 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
 <section class="painel" id="p-def">
   <div class="titulo"><h1>Definições</h1></div>
   <h2>Congregação</h2><div class="lista"><button class="item" id="defCong"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /> </svg> </span><div>Congregação e zona<span><i id="defNome" style="font-style:normal"></i></span></div><em>›</em></button></div>
-  <h2>Segurança e ajuda</h2><div class="lista"><button class="item" id="defSenha"><div>Senha pessoal<span id="senhaEstado"></span></div><em>›</em></button><button class="item" id="defResp"><div>Autorizar um irmão<span>Só para o responsável</span></div><em>›</em></button><button class="item" data-ir="ajuda"><div>Como usar<span>Guia de uma página</span></div><em>›</em></button></div>
+  <h2>Segurança e ajuda</h2><div class="lista"><button class="item" id="defEnvio"><div>Envio ao responsável<span id="envioEstado"></span></div><em>›</em></button><button class="item" id="defSenha"><div>Senha pessoal<span id="senhaEstado"></span></div><em>›</em></button><button class="item" id="defResp"><div>Autorizar um irmão<span>Só para o responsável</span></div><em>›</em></button><button class="item" data-ir="ajuda"><div>Como usar<span>Guia de uma página</span></div><em>›</em></button></div>
   <h2>Aplicação</h2><div class="lista"><button class="item" id="defIntro"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg> </span><div>Animação de entrada<span>Mostrar ao abrir</span></div><b class="chave"></b></button></div>
   <h2>Os seus dados</h2><div class="lista"><button class="item" id="exportar"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /> </svg> </span><div>Fazer cópia de segurança<span>Guarde-a fora deste telefone</span></div><em>›</em></button><button class="item" id="importar"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> </svg> </span><div>Restaurar cópia<span>Recuperar cultos de um ficheiro</span></div><em>›</em></button><button class="item" id="apagarTudo"><span class="ic"><svg viewBox="0 0 24 24"> <path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /> </svg> </span><div>Apagar histórico<span>Remove todos os cultos</span></div><em>›</em></button></div>
   <input type="file" id="ficheiro" hidden>
@@ -407,13 +423,13 @@ function historico(){
 $('busca').oninput=historico;
 $('guardar').onclick=()=>{
   const l=ler(CHAVE_HIST,[]),id=estado.idHist&&l.some(r=>r.id===estado.idHist)?estado.idHist:Date.now();
-  const r=JSON.parse(JSON.stringify(estado));delete r.idHist;r.id=id;
+  const r=JSON.parse(JSON.stringify(estado));delete r.idHist;r.id=id;r.alt=Date.now();
   const n=l.filter(x=>x.id!==id);n.unshift(r);
-  if(gravar(CHAVE_HIST,n)){estado.idHist=id;save();historico();aviso('Culto guardado');}
+  if(gravar(CHAVE_HIST,n)){estado.idHist=id;save();historico();aviso('Culto guardado');sincronizar();}
 };
 $('novo').onclick=()=>{if(!confirm('Limpar a ficha deste culto?'))return;estado=init();save();mostrar();irPara('culto');};
 // definições
-function definicoes(){$('senhaEstado').textContent='Alterar';const i=igreja();$('defNome').textContent=i.cong?i.cong+' · Zona '+i.zona:'Por preencher';$('defIntro').classList.toggle('on',ler('ieadao_intro',1)===1);}
+function definicoes(){$('senhaEstado').textContent='Alterar';estadoEnvio();const i=igreja();$('defNome').textContent=i.cong?i.cong+' · Zona '+i.zona:'Por preencher';$('defIntro').classList.toggle('on',ler('ieadao_intro',1)===1);}
 $('defIntro').onclick=()=>{gravar('ieadao_intro',ler('ieadao_intro',1)===1?0:1);definicoes();};
 $('apagarTudo').onclick=()=>{if(!confirm('Apagar TODOS os cultos guardados? Não é possível recuperar sem cópia de segurança.'))return;gravar(CHAVE_HIST,[]);delete estado.idHist;save();aviso('Histórico apagado');};
 async function entregar(nome,base64,tipo,partilhar){
@@ -620,8 +636,8 @@ function avisoInicio(){const n=ausentes().length;$('chAviso').textContent=n?n+' 
 $('chGuardar').onclick=()=>{
   const todos=membros();if(!todos.length){alert('Acrescente primeiro os membros.');return;}
   if(!$('chData').value){alert('Escolha a data.');return;}
-  const ant=actual(),r={id:ant?ant.id:Date.now(),data:$('chData').value,culto:$('chCulto').value,membros:todos.map(m=>m.id),presentes:todos.filter(m=>presentes.has(m.id)).map(m=>m.id)};
-  if(gravar(K_C,chamadas().filter(c=>c.id!==r.id).concat(r))){porGuardar=false;estadoChamada();assiduidade();aviso('Chamada guardada');}
+  const ant=actual(),r={id:ant?ant.id:Date.now(),data:$('chData').value,culto:$('chCulto').value,membros:todos.map(m=>m.id),presentes:todos.filter(m=>presentes.has(m.id)).map(m=>m.id),alt:Date.now()};
+  if(gravar(K_C,chamadas().filter(c=>c.id!==r.id).concat(r))){porGuardar=false;estadoChamada();assiduidade();aviso('Chamada guardada');sincronizar();}
 };
 function historia(m){
   const l=chamadas().filter(c=>c.membros.includes(m.id)).slice(0,8);let faltas=0;
@@ -765,7 +781,7 @@ async function abrirApp(){
     }else{
       for(;;){const s=await pedirSenha('Escreva a sua senha',true,true);if(s===null)return;if(await resumoSenha(s)===senha())break;alert('Senha errada.');}
     }
-    document.body.classList.remove('bloq');aberto=true;painel();if(!igreja().cong)abrirConfig();
+    document.body.classList.remove('bloq');aberto=true;painel();registarEntrada();sincronizar();if(!igreja().cong)abrirConfig();
   }finally{trancando=false;}
 }
 function pedido(){
@@ -810,12 +826,12 @@ $('rAbrir').onclick=async()=>{
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('rFrase').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
     const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:de64(f.sal),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     chaveResp=await crypto.subtle.importKey('pkcs8',await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(f.iv)},aes,de64(f.dados)),EC,false,['sign']);
-    gravar(K_R,f);$('rFrase').value='';$('rEntrar').style.display='none';$('rDentro').style.display='block';listaAut();
+    gravar(K_R,f);$('rFrase').value='';$('rEntrar').style.display='none';$('rDentro').style.display='block';listaAut();mostrarLigacao();
   }catch(x){alert('Ficheiro ou frase secreta errados.');}
 };
-async function codigo(d){
+async function codigo(d,extra){
   const v=new Date();v.setFullYear(v.getFullYear()+1);
-  const corpo=texto64({d,v:v.toISOString().slice(0,10)});
+  const corpo=texto64(Object.assign({d,v:v.toISOString().slice(0,10)},extra||{}));
   return {v:v.toISOString().slice(0,10),c:'IEADAO-CODIGO:'+corpo+'.'+em64(await crypto.subtle.sign(ASS,chaveResp,new TextEncoder().encode(corpo)))};
 }
 $('rGerar').onclick=()=>{
@@ -824,7 +840,7 @@ $('rGerar').onclick=()=>{
   c.innerHTML='';c.style.display='block';
   linha(c,'Nome',String(p.n));linha(c,'Congregação',String(p.c)+' · zona '+String(p.z));linha(c,'Função',String(p.f));
   const b=el('button','prim','Autorizar e enviar o código');b.style.marginTop='12px';
-  b.onclick=async()=>{const r=await codigo(String(p.d));
+  b.onclick=async()=>{b.disabled=true;let r;try{r=await autorizarTel(String(p.d),String(p.n),String(p.c),String(p.z),String(p.f));}catch(x){alert(motivo(x));b.disabled=false;return;}b.disabled=false;
     const l=ler(K_L,[]).filter(x=>x.d!==p.d);l.unshift({d:p.d,n:String(p.n),c:String(p.c),f:String(p.f),v:r.v});gravar(K_L,l);listaAut();
     mandar('Acesso autorizado na aplicação IEADAO para '+p.n+', até '+dataPT(r.v)+'. Copie esta mensagem e cole na aplicação.\n\n'+r.c);};
   c.appendChild(b);
@@ -834,18 +850,114 @@ function listaAut(){
   if(!l.length){d.appendChild(el('p','vazio','Ainda ninguém.'));return;}
   const c=el('div','lista');l.forEach(x=>{const i=el('div','item'),t=el('div','',x.n);t.appendChild(el('span','',x.c+' · '+x.f+' · até '+dataPT(x.v)));i.appendChild(t);c.appendChild(i);});d.appendChild(c);
 }
-$('rEste').onclick=async()=>{const r=await codigo(aparelho());gravar(K_A,r.c);chaveResp=null;aviso('Telefone activado');if(dentro){$('porta').style.display='none';document.body.classList.remove('bloq');}else abrirApp();};
+$('rEste').onclick=async()=>{const i=igreja();let r;try{r=await autorizarTel(aparelho(),'Responsável',i.cong||'Sede',i.zona||'','Responsável');}catch(x){alert(motivo(x));return;}gravar(K_A,r.c);chaveResp=null;aviso('Telefone activado');if(dentro){$('porta').style.display='none';document.body.classList.remove('bloq');sincronizar();}else abrirApp();};
+// ===== envio para o responsável (quando houver internet) =====
+const K_G='ieadao_google',K_U='ieadao_ultimo',K_E='ieadao_entradas',K_Q='ieadao_geral';
+function ligacao(){try{const m=/IEADAO-CODIGO:([\w-]+)\./.exec(ler(K_A,''));const d=ler64(m[1]);return d.u&&d.t?d:null;}catch(x){return null;}}
+const urlBoa=u=>/^https:\/\/script\.google\.com\/(a\/)?[\w.\-\/]+\/exec$/.test(u);
+async function google(u,corpo){
+  if(!urlBoa(u))throw 'endereco';
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo),signal:c.signal});
+    const j=await r.json();if(j.erro)throw j.erro;return j;
+  }catch(x){throw typeof x==='string'?x:'rede';}finally{clearTimeout(t);}
+}
+const motivo=x=>({cancelado:'Autorização cancelada.',rede:'Sem ligação à internet, ou o endereço da Google não responde.',senha:'A senha da Google está errada.','mudar-senha':'Mude primeiro a senha no código da Google (10 caracteres ou mais) e implemente uma nova versão.',endereco:'O endereço deve começar por https://script.google.com/ e terminar em /exec.'}[x]||('A Google respondeu: '+x));
+async function autorizarTel(d,nome,cong,zona,funcao){
+  const g=ler(K_G,null);
+  if(!g){if(!confirm('A ligação à Google ainda não está feita: os dados deste telefone não chegarão ao seu relatório. Autorizar mesmo assim?'))throw 'cancelado';return codigo(d);}
+  const chave=em64(crypto.getRandomValues(new Uint8Array(18))),r=await codigo(d,{u:g.u,t:chave,n:nome});
+  await google(g.u,{acao:'autorizar',senha:g.s,d,chave,nome,cong,zona,funcao,validade:r.v});
+  return r;
+}
+function registarEntrada(){gravar(K_E,[new Date().toISOString()].concat(ler(K_E,[])).slice(0,20));}
+function instantaneo(){
+  const l=ligacao(),ig=igreja(),nomes={};ler(K_M,[]).forEach(m=>nomes[m.id]=m.nome);
+  return {nome:l&&l.n||$('pNome').value.trim(),cong:ig.cong||'',zona:ig.zona||'',entradas:ler(K_E,[]),
+    cultos:ler(CHAVE_HIST,[]).map(r=>({data:r.data,culto:nomeCulto(r),total:total(r.cont),h:total(r.cont,'h'),m:total(r.cont,'m'),conv:soma(r.cont,'convertidos'),visitas:soma(r.cont,'visitas'),alt:r.alt||r.id})),
+    chamadas:ler(K_C,[]).map(c=>({data:c.data,culto:c.culto,presentes:c.presentes.map(i=>nomes[i]).filter(Boolean),ausentes:c.membros.filter(i=>!c.presentes.includes(i)).map(i=>nomes[i]).filter(Boolean),alt:c.alt||c.id}))};
+}
+let enviando=false,outraVez=false,falhou='';
+async function sincronizar(){
+  const l=ligacao();if(!l||!aberto)return;
+  if(enviando){outraVez=true;return;}enviando=true;
+  try{
+    const dados=instantaneo(),marca=l.t+JSON.stringify(dados);
+    if(ler(K_U,{}).marca!==await resumoSenha(marca)){
+      await google(l.u,{acao:'enviar',d:l.d,chave:l.t,dados});
+      gravar(K_U,{marca:await resumoSenha(marca),quando:Date.now()});
+    }
+    falhou='';
+  }catch(x){
+    falhou=x;
+    if(x==='retirado'){gravar(K_A,'');aberto=false;alert('O responsável retirou o acesso deste telefone.');abrirApp();}
+  }finally{enviando=false;estadoEnvio();if(outraVez){outraVez=false;sincronizar();}}
+}
+function estadoEnvio(){
+  const u=ler(K_U,{}),q=u.quando?new Date(u.quando).toLocaleString('pt-PT'):'';
+  $('envioEstado').textContent=!ligacao()?'Não ligado: peça um novo código ao responsável':falhou?'Por enviar (toque para tentar)'+(q?' · último envio '+q:''):q?'Em dia · '+q:'Ainda nada enviado';
+}
+$('defEnvio').onclick=async()=>{if(!ligacao()){alert('Este telefone ainda não está ligado. Peça um novo código ao responsável.');return;}aviso('A enviar…');await sincronizar();aviso(falhou?motivo(falhou):'Dados em dia');};
+window.addEventListener('online',()=>sincronizar());
+setInterval(()=>{if(!document.hidden)sincronizar();},60000);
+// ===== relatório geral (só na área do responsável) =====
+function mostrarLigacao(){const g=ler(K_G,null);$('gUrl').value=g?g.u:'';$('gSenha').value=g?g.s:'';$('gEstado').textContent=g?'Ligado.':'Por ligar.';}
+$('gLigar').onclick=async()=>{
+  const u=$('gUrl').value.trim(),se=$('gSenha').value;$('gEstado').textContent='A testar…';
+  try{await google(u,{acao:'ler',senha:se});gravar(K_G,{u,s:se});$('gEstado').textContent='Ligado. Agora toque em «Activar este telefone».';}
+  catch(x){$('gEstado').textContent=motivo(x);}
+};
+async function buscarGeral(){
+  const g=ler(K_G,null);$('gQuando').textContent='A receber os dados…';
+  try{const r=await google(g.u,{acao:'ler',senha:g.s});gravar(K_Q,{quando:Date.now(),aparelhos:r.aparelhos});}catch(x){alert(motivo(x));}
+  geral();
+}
+function juntos(campo){
+  const o={};(ler(K_Q,{}).aparelhos||[]).forEach(a=>{const x=a.dados;if(!x)return;(x[campo]||[]).forEach(r=>{
+    const k=[x.cong,x.zona,r.data,r.culto].join('|').toLowerCase();
+    if(!o[k]||r.alt>=o[k].alt)o[k]=Object.assign({cong:x.cong,zona:x.zona,por:a.nome},r);});});
+  const m=$('gMes').value,c=$('gCong').value;
+  return Object.values(o).filter(r=>String(r.data).startsWith(m)&&(!c||r.cong+' · Zona '+r.zona===c)).sort((a,b)=>String(b.data).localeCompare(String(a.data))||a.cong.localeCompare(b.cong));
+}
+function listaSimples(id,itens,nada){
+  const d=$(id);d.innerHTML='';if(!itens.length){d.appendChild(el('p','vazio',nada));return;}
+  const c=el('div','lista');itens.forEach(x=>{const i=el('div','item'),t=el('div','',x.t);t.appendChild(el('span','',x.s));i.appendChild(t);if(x.b)i.appendChild(x.b);c.appendChild(i);});d.appendChild(c);
+}
+function geral(){
+  const q=ler(K_Q,{}),ap=q.aparelhos||[],sel=$('gCong'),antes=sel.value;
+  sel.innerHTML='';sel.add(new Option('Todas',''));
+  [...new Set(ap.filter(a=>a.dados&&a.dados.cong).map(a=>a.dados.cong+' · Zona '+a.dados.zona))].sort().forEach(x=>sel.add(new Option(x,x)));
+  sel.value=antes;if(sel.selectedIndex<0)sel.value='';
+  $('gQuando').textContent=q.quando?'Actualizado em '+new Date(q.quando).toLocaleString('pt-PT'):'Ainda sem dados.';
+  const cu=juntos('cultos'),ch=juntos('chamadas'),n=cu.length;
+  totaisCartao('gTotais',[['Cultos',n],['Média',n?Math.round(cu.reduce((t,r)=>t+r.total,0)/n):0],['Convertidos',cu.reduce((t,r)=>t+r.conv,0)]]);
+  listaSimples('gCultos',cu.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.total,s:r.cong+' · H '+r.h+' · M '+r.m+' · conv. '+r.conv+' · por '+r.por})),'Sem cultos neste mês.');
+  listaSimples('gChamadas',ch.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.presentes.length+' presentes',s:r.cong+' · por '+r.por+(r.ausentes.length?' · ausentes: '+r.ausentes.join(', '):'')})),'Sem chamadas neste mês.');
+  listaSimples('gPessoas',ap.map(a=>{
+    let b=null;if(a.activo&&a.d!==aparelho()){b=el('button','apagar','Retirar');b.onclick=async()=>{if(!confirm('Retirar o acesso de '+a.nome+'?'))return;const g=ler(K_G,null);try{await google(g.u,{acao:'retirar',senha:g.s,d:a.d});}catch(x){alert(motivo(x));return;}buscarGeral();};}
+    const e=a.dados&&a.dados.entradas&&a.dados.entradas[0];
+    return {t:a.nome+(a.activo?'':' (sem acesso)'),s:a.cong+' · '+a.funcao+(e?' · entrou '+new Date(e).toLocaleString('pt-PT'):' · ainda não enviou'),b};
+  }),'Ainda ninguém.');
+}
+$('gAbrir').onclick=()=>{if(!ler(K_G,null)){alert('Faça primeiro a ligação à Google.');return;}if(!$('gMes').value)$('gMes').value=hoje().slice(0,7);mostrarPorta('vGeral');geral();buscarGeral();};
+$('gVoltar').onclick=()=>mostrarPorta('vResp');
+$('gMes').onchange=$('gCong').onchange=geral;$('gActualizar').onclick=buscarGeral;
+$('gPdf').onclick=()=>{
+  const m=$('gMes').value,cu=juntos('cultos'),ch=juntos('chamadas');if(!cu.length&&!ch.length){alert('Não há dados neste mês.');return;}
+  const L=cu.map(r=>[dataPT(r.data),r.cong,r.culto,r.total,r.conv,r.por]).concat(ch.map(r=>[dataPT(r.data),r.cong,'Chamada: '+r.culto,r.presentes.length+'/'+(r.presentes.length+r.ausentes.length),'—',r.por]));
+  pdfTabela('Relatório geral',($('gCong').value||'Todas as congregações')+' · mês '+m.slice(5)+'/'+m.slice(0,4),['Data','Congregação','Culto','Total','Conv.','Registado por'],[23,35,49,19,15,41],L,'IEADAO_geral_'+m+'.pdf').catch(falha);
+};
 // volta a pedir a senha depois de um minuto fora da app
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){saiu=Date.now();return;}
-  if(aberto&&Date.now()-saiu>60000&&$('porta').style.display!=='block'){aberto=false;$('pessoa').style.display='none';fecha(null);abrirApp();}
+  if(aberto&&Date.now()-saiu>60000&&($('porta').style.display!=='block'||$('vResp').classList.contains('on')||$('vGeral').classList.contains('on'))){aberto=false;chaveResp=null;$('pessoa').style.display='none';fecha(null);abrirApp();}
 });
 // ===== apagar uma chamada =====
 function estadoChamada(){
   const d=$('chEstado'),c=actual();d.innerHTML='';if(!c)return;
   d.appendChild(document.createTextNode('Chamada já guardada neste dia e culto.'));
   const b=el('button','','Apagar esta chamada');
-  b.onclick=()=>{if(!confirm('Apagar a chamada de '+dataPT(c.data)+' ('+c.culto+')?'))return;gravar(K_C,chamadas().filter(x=>x.id!==c.id));carregarChamada();aviso('Chamada apagada');};
+  b.onclick=()=>{if(!confirm('Apagar a chamada de '+dataPT(c.data)+' ('+c.culto+')?'))return;gravar(K_C,chamadas().filter(x=>x.id!==c.id));carregarChamada();aviso('Chamada apagada');sincronizar();};
   d.appendChild(b);
 }
 // ===== guia em PDF =====
