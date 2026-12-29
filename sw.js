@@ -1,5 +1,5 @@
 // versão web: tenta primeiro a internet (para receber actualizações) e usa a cópia guardada quando não há rede
-const CACHE = 'ieadao-web-2';
+const CACHE = 'ieadao-web-3';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './logo.png', './agua.png', './icone-192.png', './icone-512.png', './jspdf.umd.min.js', './jspdf.plugin.autotable.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

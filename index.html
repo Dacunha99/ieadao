@@ -144,6 +144,7 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
     <p id="gQuando" class="vazio"></p>
     <div class="cartao resumo3" id="gTotais"></div>
     <div class="passos"><button class="sec" id="gActualizar">Actualizar</button><button class="prim" id="gPdf">Partilhar PDF</button></div>
+    <h2>A preencher agora</h2><div id="gAgora"></div>
     <h2>Cultos</h2><div id="gCultos"></div>
     <h2>Chamadas</h2><div id="gChamadas"></div>
     <h2>Irmãos com acesso</h2><div id="gPessoas"></div>
@@ -323,7 +324,7 @@ function ler(k,def){try{return JSON.parse(localStorage.getItem(k))||def;}catch(x
 function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(x){alert('Não foi possível guardar.');return false;}}
 const dataPT=d=>d?d.split('-').reverse().join('/'):'';
 let estado=Object.assign(init(),ler(CHAVE,{}));
-const save=()=>gravar(CHAVE,estado);
+const save=()=>{enviarJa();return gravar(CHAVE,estado);};
 // novos convertidos não entram no total (já contados no seu grupo)
 function total(cont,s){let t=0;GRUPOS.forEach(g=>{if(g[0]==='convertidos')return;SEXOS.forEach(x=>{if(!s||x[0]===s)t+=cont[g[0]+'_'+x[0]]||0;});});return t;}
 const soma=(cont,g)=>(cont[g+'_h']||0)+(cont[g+'_m']||0);
@@ -871,10 +872,31 @@ async function autorizarTel(d,nome,cong,zona,funcao){
   return r;
 }
 function registarEntrada(){gravar(K_E,[new Date().toISOString()].concat(ler(K_E,[])).slice(0,20));}
+function completo(r){
+  const det={},f={};for(const k in r.cont)if(r.cont[k])det[k]=r.cont[k];CAMPOS.forEach(c=>{if(r[c])f[c]=r[c];});
+  return {data:r.data,culto:nomeCulto(r),total:total(r.cont),h:total(r.cont,'h'),m:total(r.cont,'m'),conv:soma(r.cont,'convertidos'),visitas:soma(r.cont,'visitas'),det,f,alt:r.alt||r.id};
+}
+function rascunho(){
+  if(!Object.values(estado.cont).some(Boolean)&&!estado.dirigente&&!estado.pregador)return null;
+  const g=ler(CHAVE_HIST,[]).find(r=>r.id===estado.idHist);
+  if(g&&JSON.stringify(g.cont)===JSON.stringify(estado.cont)&&CAMPOS.every(c=>(g[c]||'')===(estado[c]||'')))return null;
+  const x=completo(estado);delete x.alt;return x;
+}
+var espera;
+function enviarJa(){clearTimeout(espera);espera=setTimeout(()=>sincronizar(),4000);}
+function detalhe(r){
+  const d=el('details'),f=r.f||{},c=r.det||{};d.appendChild(el('summary','','Ver tudo'));
+  const p=t=>d.appendChild(el('div','',t));
+  GRUPOS.forEach(g=>p(g[1]+': H '+(c[g[0]+'_h']||0)+' · M '+(c[g[0]+'_m']||0)));
+  [['Abertura','abertura'],['Dirigente','dirigente'],['Pregador(a)','pregador'],['Encerramento','encerramento']].forEach(x=>{const v=[f[x[1]+'T'],f[x[1]]].filter(Boolean).join(' ');if(v)p(x[0]+': '+v);});
+  [['Início','horaAbertura'],['Fim','horaFim'],['Palavra de abertura','palavraAbertura'],['Tema de abertura','temaAbertura'],['Palavra','palavra'],['Tema','tema'],['Porteiro 1','porteiro1'],['Porteiro 2','porteiro2'],['Observações','obs']].forEach(x=>{if(f[x[1]])p(x[0]+': '+f[x[1]]);});
+  return d;
+}
 function instantaneo(){
   const l=ligacao(),ig=igreja(),nomes={};ler(K_M,[]).forEach(m=>nomes[m.id]=m.nome);
   return {nome:l&&l.n||$('pNome').value.trim(),cong:ig.cong||'',zona:ig.zona||'',entradas:ler(K_E,[]),
-    cultos:ler(CHAVE_HIST,[]).map(r=>({data:r.data,culto:nomeCulto(r),total:total(r.cont),h:total(r.cont,'h'),m:total(r.cont,'m'),conv:soma(r.cont,'convertidos'),visitas:soma(r.cont,'visitas'),alt:r.alt||r.id})),
+    agora:rascunho(),
+    cultos:ler(CHAVE_HIST,[]).slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,40).map(completo),
     chamadas:ler(K_C,[]).map(c=>({data:c.data,culto:c.culto,presentes:c.presentes.map(i=>nomes[i]).filter(Boolean),ausentes:c.membros.filter(i=>!c.presentes.includes(i)).map(i=>nomes[i]).filter(Boolean),alt:c.alt||c.id}))};
 }
 let enviando=false,outraVez=false,falhou='';
@@ -907,9 +929,9 @@ $('gLigar').onclick=async()=>{
   try{await google(u,{acao:'ler',senha:se});gravar(K_G,{u,s:se});$('gEstado').textContent='Ligado. Agora toque em «Activar este telefone».';}
   catch(x){$('gEstado').textContent=motivo(x);}
 };
-async function buscarGeral(){
+async function buscarGeral(calado){
   const g=ler(K_G,null);$('gQuando').textContent='A receber os dados…';
-  try{const r=await google(g.u,{acao:'ler',senha:g.s});gravar(K_Q,{quando:Date.now(),aparelhos:r.aparelhos});}catch(x){alert(motivo(x));}
+  try{const r=await google(g.u,{acao:'ler',senha:g.s});gravar(K_Q,{quando:Date.now(),aparelhos:r.aparelhos});}catch(x){if(calado!==true)alert(motivo(x));}
   geral();
 }
 function juntos(campo){
@@ -921,7 +943,7 @@ function juntos(campo){
 }
 function listaSimples(id,itens,nada){
   const d=$(id);d.innerHTML='';if(!itens.length){d.appendChild(el('p','vazio',nada));return;}
-  const c=el('div','lista');itens.forEach(x=>{const i=el('div','item'),t=el('div','',x.t);t.appendChild(el('span','',x.s));i.appendChild(t);if(x.b)i.appendChild(x.b);c.appendChild(i);});d.appendChild(c);
+  const c=el('div','lista');itens.forEach(x=>{const i=el('div','item'),t=el('div','',x.t);t.appendChild(el('span','',x.s));i.appendChild(t);if(x.d)t.appendChild(x.d);if(x.b)i.appendChild(x.b);c.appendChild(i);});d.appendChild(c);
 }
 function geral(){
   const q=ler(K_Q,{}),ap=q.aparelhos||[],sel=$('gCong'),antes=sel.value;
@@ -931,20 +953,23 @@ function geral(){
   $('gQuando').textContent=q.quando?'Actualizado em '+new Date(q.quando).toLocaleString('pt-PT'):'Ainda sem dados.';
   const cu=juntos('cultos'),ch=juntos('chamadas'),n=cu.length;
   totaisCartao('gTotais',[['Cultos',n],['Média',n?Math.round(cu.reduce((t,r)=>t+r.total,0)/n):0],['Convertidos',cu.reduce((t,r)=>t+r.conv,0)]]);
-  listaSimples('gCultos',cu.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.total,s:r.cong+' · H '+r.h+' · M '+r.m+' · conv. '+r.conv+' · por '+r.por})),'Sem cultos neste mês.');
-  listaSimples('gChamadas',ch.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.presentes.length+' presentes',s:r.cong+' · por '+r.por+(r.ausentes.length?' · ausentes: '+r.ausentes.join(', '):'')})),'Sem chamadas neste mês.');
+  listaSimples('gCultos',cu.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.total,s:r.cong+' · H '+r.h+' · M '+r.m+' · conv. '+r.conv+' · por '+r.por,d:detalhe(r)})),'Sem cultos neste mês.');
+  listaSimples('gChamadas',ch.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.presentes.length+' presentes',s:r.cong+' · por '+r.por+' · presentes: '+(r.presentes.join(', ')||'nenhum')+(r.ausentes.length?' · ausentes: '+r.ausentes.join(', '):'')})),'Sem chamadas neste mês.');
+  listaSimples('gAgora',ap.filter(a=>a.dados&&a.dados.agora).map(a=>{const r=a.dados.agora;return {t:a.nome+' · '+r.culto+' · '+r.total,s:(a.dados.cong||a.cong)+' · '+dataPT(r.data)+' · H '+r.h+' · M '+r.m,d:detalhe(r)};}),'Ninguém a preencher.');
   listaSimples('gPessoas',ap.map(a=>{
     let b=null;if(a.activo&&a.d!==aparelho()){b=el('button','apagar','Retirar');b.onclick=async()=>{if(!confirm('Retirar o acesso de '+a.nome+'?'))return;const g=ler(K_G,null);try{await google(g.u,{acao:'retirar',senha:g.s,d:a.d});}catch(x){alert(motivo(x));return;}buscarGeral();};}
     const e=a.dados&&a.dados.entradas&&a.dados.entradas[0];
-    return {t:a.nome+(a.activo?'':' (sem acesso)'),s:a.cong+' · '+a.funcao+(e?' · entrou '+new Date(e).toLocaleString('pt-PT'):' · ainda não enviou'),b};
+    return {t:a.nome+(a.activo?'':' (sem acesso)'),s:a.cong+' · '+a.funcao+(e?' · entrou '+new Date(e).toLocaleString('pt-PT'):' · ainda não enviou'),d:e?(()=>{const d=el('details');d.appendChild(el('summary','','Todas as entradas'));a.dados.entradas.forEach(h=>d.appendChild(el('div','',new Date(h).toLocaleString('pt-PT'))));return d;})():null,b};
   }),'Ainda ninguém.');
 }
 $('gAbrir').onclick=()=>{if(!ler(K_G,null)){alert('Faça primeiro a ligação à Google.');return;}if(!$('gMes').value)$('gMes').value=hoje().slice(0,7);mostrarPorta('vGeral');geral();buscarGeral();};
 $('gVoltar').onclick=()=>mostrarPorta('vResp');
-$('gMes').onchange=$('gCong').onchange=geral;$('gActualizar').onclick=buscarGeral;
+$('gMes').onchange=$('gCong').onchange=geral;$('gActualizar').onclick=()=>buscarGeral();
+setInterval(()=>{if(!document.hidden&&$('vGeral').classList.contains('on')&&!$('vGeral').querySelector('details[open]'))buscarGeral(true);},20000);
 $('gPdf').onclick=()=>{
   const m=$('gMes').value,cu=juntos('cultos'),ch=juntos('chamadas');if(!cu.length&&!ch.length){alert('Não há dados neste mês.');return;}
-  const L=cu.map(r=>[dataPT(r.data),r.cong,r.culto,r.total,r.conv,r.por]).concat(ch.map(r=>[dataPT(r.data),r.cong,'Chamada: '+r.culto,r.presentes.length+'/'+(r.presentes.length+r.ausentes.length),'—',r.por]));
+  const q=(r,g)=>r.det?(r.det[g+'_h']||0)+(r.det[g+'_m']||0):'—';
+  const L=cu.map(r=>[dataPT(r.data),r.cong,r.culto+' (H '+r.h+', M '+r.m+', Adul. '+q(r,'adultos')+', Jov. '+q(r,'jovens')+', Adol. '+q(r,'adolescentes')+', Cri. '+q(r,'criancas')+', Vis. '+q(r,'visitas')+')',r.total,r.conv,r.por]).concat(ch.map(r=>[dataPT(r.data),r.cong,'Chamada: '+r.culto,r.presentes.length+'/'+(r.presentes.length+r.ausentes.length),'—',r.por]));
   pdfTabela('Relatório geral',($('gCong').value||'Todas as congregações')+' · mês '+m.slice(5)+'/'+m.slice(0,4),['Data','Congregação','Culto','Total','Conv.','Registado por'],[23,35,49,19,15,41],L,'IEADAO_geral_'+m+'.pdf').catch(falha);
 };
 // volta a pedir a senha depois de um minuto fora da app
