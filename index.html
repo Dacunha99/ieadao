@@ -144,6 +144,7 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
     <p id="gQuando" class="vazio"></p>
     <div class="cartao resumo3" id="gTotais"></div>
     <div class="passos"><button class="sec" id="gActualizar">Actualizar</button><button class="prim" id="gPdf">Partilhar PDF</button></div>
+    <div class="passos"><button class="prim" id="gDir">Relatório da Direcção (gráficos)</button></div>
     <h2>A preencher agora</h2><div id="gAgora"></div>
     <h2>Cultos</h2><div id="gCultos"></div>
     <h2>Chamadas</h2><div id="gChamadas"></div>
@@ -484,9 +485,10 @@ $('entrar').onclick=()=>$('intro').classList.add('sai');
 if(ler('ieadao_intro',1)===0)$('intro').style.display='none';
 // ===== PDF =====
 function imagem(src){return new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);ok(c.toDataURL('image/png'));};i.onerror=()=>ok(null);i.src=src;});}
-function criarDoc(logo,agua){
+function criarDoc(logo,agua,reg,local){
+  const est=reg||estado;
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-  const AZUL=[20,33,61],OURO=[184,135,43],CINZA=[107,114,128],L=14,R=196,ig=igreja();
+  const AZUL=[20,33,61],OURO=[184,135,43],CINZA=[107,114,128],L=14,R=196,ig=local||igreja();
   const cor=c=>doc.setTextColor(c[0],c[1],c[2]),enche=c=>doc.setFillColor(c[0],c[1],c[2]),traco=(c,w)=>{doc.setDrawColor(c[0],c[1],c[2]);doc.setLineWidth(w);};
   const fonte=(f,s,t)=>{doc.setFont(f,s);doc.setFontSize(t);};
   // escreve encolhendo a letra até caber
@@ -503,32 +505,32 @@ function criarDoc(logo,agua){
   cor(OURO);fonte('times','italic',10);doc.text('Números 1:1-4',105,59,{align:'center'});
   const campo=(rot,v,x,y,w)=>{cor(CINZA);fonte('helvetica','bold',7);doc.text(rot.toUpperCase(),x,y);cor(AZUL);fonte('helvetica','normal',11);cabe(v||'',x,y+5,w,11);traco([190,195,205],0.2);doc.line(x,y+6.6,x+w,y+6.6);};
   const seccao=(t,y)=>{enche(OURO);doc.rect(L,y-4,1.6,5.4,'F');cor(AZUL);fonte('helvetica','bold',10.5);doc.text(t.toUpperCase(),L+4,y);traco([220,200,160],0.3);doc.line(L+8+doc.getTextWidth(t.toUpperCase()),y-1.3,R,y-1.3);};
-  campo('Culto / evento',nomeCulto(estado),L,65,90);campo('Data',dataPT(estado.data),110,65,34);campo('Início',estado.horaAbertura,150,65,20);campo('Fim',estado.horaFim,176,65,20);
-  campo('Abertura',quem(estado,'abertura'),L,76,182);
-  campo('Palavra de abertura (Livro, Cap. e Vers.)',estado.palavraAbertura,L,87,88);campo('Tema / abertura',estado.temaAbertura,108,87,88);
-  campo('Dirigente',quem(estado,'dirigente'),L,98,182);
+  campo('Culto / evento',nomeCulto(est),L,65,90);campo('Data',dataPT(est.data),110,65,34);campo('Início',est.horaAbertura,150,65,20);campo('Fim',est.horaFim,176,65,20);
+  campo('Abertura',quem(est,'abertura'),L,76,182);
+  campo('Palavra de abertura (Livro, Cap. e Vers.)',est.palavraAbertura,L,87,88);campo('Tema / abertura',est.temaAbertura,108,87,88);
+  campo('Dirigente',quem(est,'dirigente'),L,98,182);
   // participação
   seccao('Participação',115);
   [0,1,2,3,4,5].forEach(n=>{
     const g=GRUPOS[n],x=L+(n%3)*62,y=119+Math.floor(n/3)*27,w=58;
     enche(AZUL);doc.roundedRect(x,y,w,8,1.5,1.5,'F');doc.rect(x,y+5,w,3,'F');
     doc.setTextColor(255,255,255);fonte('helvetica','bold',9);doc.text(g[1],x+3,y+5.4);
-    cor([233,190,100]);doc.text(String(soma(estado.cont,g[0])),x+w-3,y+5.4,{align:'right'});
+    cor([233,190,100]);doc.text(String(soma(est.cont,g[0])),x+w-3,y+5.4,{align:'right'});
     traco([200,205,215],0.3);doc.roundedRect(x,y,w,24,1.5,1.5,'S');doc.line(x+w/2,y+10,x+w/2,y+22);
-    SEXOS.forEach((s,i)=>{const cx=x+w/4+i*w/2;cor(AZUL);fonte('helvetica','bold',17);doc.text(String(estado.cont[g[0]+'_'+s[0]]||0),cx,y+17,{align:'center'});cor(CINZA);fonte('helvetica','normal',7.5);doc.text(s[1],cx,y+21.5,{align:'center'});});
+    SEXOS.forEach((s,i)=>{const cx=x+w/4+i*w/2;cor(AZUL);fonte('helvetica','bold',17);doc.text(String(est.cont[g[0]+'_'+s[0]]||0),cx,y+17,{align:'center'});cor(CINZA);fonte('helvetica','normal',7.5);doc.text(s[1],cx,y+21.5,{align:'center'});});
   });
   enche(OURO);doc.roundedRect(L,174,182,11,1.5,1.5,'F');doc.setTextColor(255,255,255);
-  fonte('helvetica','bold',11);doc.text('TOTAL DE PARTICIPANTES:  '+total(estado.cont),L+5,181);
-  fonte('helvetica','normal',10);doc.text('Homens '+total(estado.cont,'h')+'    Mulheres '+total(estado.cont,'m'),R-5,181,{align:'right'});
+  fonte('helvetica','bold',11);doc.text('TOTAL DE PARTICIPANTES:  '+total(est.cont),L+5,181);
+  fonte('helvetica','normal',10);doc.text('Homens '+total(est.cont,'h')+'    Mulheres '+total(est.cont,'m'),R-5,181,{align:'right'});
   seccao('Pregação e encerramento',196);
-  campo('Pregador(a)',quem(estado,'pregador'),L,202,182);
-  campo('Palavra (Livro, Cap. e Vers.)',estado.palavra,L,213,88);campo('Tema',estado.tema,108,213,88);
-  campo('Encerramento',quem(estado,'encerramento'),L,224,182);
+  campo('Pregador(a)',quem(est,'pregador'),L,202,182);
+  campo('Palavra (Livro, Cap. e Vers.)',est.palavra,L,213,88);campo('Tema',est.tema,108,213,88);
+  campo('Encerramento',quem(est,'encerramento'),L,224,182);
   cor(CINZA);fonte('helvetica','bold',7);doc.text('OBSERVAÇÕES',L,235);
   traco([200,205,215],0.3);doc.roundedRect(L,237,182,19,1.5,1.5,'S');
-  cor(AZUL);let t=10.5,p;do{fonte('helvetica','normal',t);p=doc.splitTextToSize(estado.obs||'',176);t-=0.5;}while(p.length*(t+0.5)*0.42>16&&t>4);
-  if(estado.obs)doc.text(p,L+3,242);
-  campo('Porteiro / recepção 1',estado.porteiro1,L,263,88);campo('Porteiro / recepção 2',estado.porteiro2,108,263,88);
+  cor(AZUL);let t=10.5,p;do{fonte('helvetica','normal',t);p=doc.splitTextToSize(est.obs||'',176);t-=0.5;}while(p.length*(t+0.5)*0.42>16&&t>4);
+  if(est.obs)doc.text(p,L+3,242);
+  campo('Porteiro / recepção 1',est.porteiro1,L,263,88);campo('Porteiro / recepção 2',est.porteiro2,108,263,88);
   enche(AZUL);doc.rect(0,277,210,20,'F');enche(OURO);doc.rect(0,276,210,1,'F');
   doc.setTextColor(255,255,255);fonte('helvetica','normal',8);
   cabe('Igreja Sede: Av. Eduardo Mondlane, N.º 1704 – Cidade de Maputo',105,285,186,8,{align:'center'});
@@ -886,6 +888,7 @@ var espera;
 function enviarJa(){clearTimeout(espera);espera=setTimeout(()=>sincronizar(),4000);}
 function detalhe(r){
   const d=el('details'),f=r.f||{},c=r.det||{};d.appendChild(el('summary','','Ver tudo'));
+  if(r.det)[['Guardar ficha (PDF)',false],['Partilhar / imprimir ficha',true]].forEach(x=>{const b=el('button','prim',x[0]);b.onclick=()=>fichaDe(r,x[1]);d.appendChild(b);});
   const p=t=>d.appendChild(el('div','',t));
   GRUPOS.forEach(g=>p(g[1]+': H '+(c[g[0]+'_h']||0)+' · M '+(c[g[0]+'_m']||0)));
   [['Abertura','abertura'],['Dirigente','dirigente'],['Pregador(a)','pregador'],['Encerramento','encerramento']].forEach(x=>{const v=[f[x[1]+'T'],f[x[1]]].filter(Boolean).join(' ');if(v)p(x[0]+': '+v);});
@@ -894,7 +897,7 @@ function detalhe(r){
 }
 function instantaneo(){
   const l=ligacao(),ig=igreja(),nomes={};ler(K_M,[]).forEach(m=>nomes[m.id]=m.nome);
-  return {nome:l&&l.n||$('pNome').value.trim(),cong:ig.cong||'',zona:ig.zona||'',entradas:ler(K_E,[]),
+  return {nome:l&&l.n||$('pNome').value.trim(),end:ig.end||'',cong:ig.cong||'',zona:ig.zona||'',entradas:ler(K_E,[]),
     agora:rascunho(),
     cultos:ler(CHAVE_HIST,[]).slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,40).map(completo),
     chamadas:ler(K_C,[]).map(c=>({data:c.data,culto:c.culto,presentes:c.presentes.map(i=>nomes[i]).filter(Boolean),ausentes:c.membros.filter(i=>!c.presentes.includes(i)).map(i=>nomes[i]).filter(Boolean),alt:c.alt||c.id}))};
@@ -929,6 +932,45 @@ $('gLigar').onclick=async()=>{
   try{await google(u,{acao:'ler',senha:se});gravar(K_G,{u,s:se});$('gEstado').textContent='Ligado. Agora toque em «Activar este telefone».';}
   catch(x){$('gEstado').textContent=motivo(x);}
 };
+async function fichaDe(r,partilhar){
+  try{const e={cont:{},data:r.data};CAMPOS.forEach(c=>e[c]=(r.f||{})[c]||'');e.data=r.data;
+    GRUPOS.forEach(g=>SEXOS.forEach(x=>{const k=g[0]+'_'+x[0];e.cont[k]=r.det[k]||0;}));
+    const doc=criarDoc(await imagem('logo.png'),await imagem('agua.png'),e,{cong:r.cong,zona:r.zona,end:r.end});
+    await entregar('IEADAO_'+r.data+'_'+r.cong+'.pdf',doc.output('datauristring').split(',')[1],'application/pdf',partilhar);}catch(x){falha(x);}
+}
+function chamadaDe(r){
+  const L=r.presentes.map(n=>[n,'Presente']).concat(r.ausentes.map(n=>[n,'Ausente']));
+  pdfTabela('Chamada de presenças','Congregação '+r.cong+' · '+r.culto+' · '+dataPT(r.data)+' · Presentes '+r.presentes.length+' de '+L.length,
+    ['N.º','Nome','Presença'],[16,126,40],L.map((x,i)=>[i+1,x[0],x[1]]),'IEADAO_chamada_'+r.data+'.pdf').catch(falha);
+}
+// relatório para a direcção: só números e gráficos
+function resumoMes(m){
+  const sel=$('gMes'),antes=sel.value;sel.value=m;const cu=juntos('cultos'),ch=juntos('chamadas');sel.value=antes;
+  const nomes=new Set();ch.forEach(r=>r.presentes.forEach(n=>nomes.add((r.cong+'|'+n).toLowerCase())));
+  const n=cu.length,s=k=>cu.reduce((t,r)=>t+(r[k]||0),0);
+  return {m,n,media:n?Math.round(s('total')/n):0,h:n?Math.round(s('h')/n):0,mu:n?Math.round(s('m')/n):0,conv:s('conv'),vis:s('visitas'),nomes,cham:ch.length};
+}
+async function direccao(){
+  const m=$('gMes').value,M=[2,1,0].map(k=>resumoMes(mesMenos(m,k))),a=M[2],b=M[1];
+  if(!a.n&&!a.cham){alert('Não há dados neste mês.');return;}
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),logo=await imagem('logo.png');
+  doc.setFillColor(20,33,61);doc.rect(0,0,210,38,'F');if(logo)doc.addImage(logo,'PNG',13,5,28,28);
+  doc.setTextColor(255,255,255);doc.setFontSize(17);doc.text('Relatório para a Direcção',48,18);
+  doc.setFontSize(10);doc.text(($('gCong').value||'Todas as congregações')+' · mês '+m.slice(5)+'/'+m.slice(0,4),48,27);
+  let y=50;
+  [['Assistência média por culto','media'],['Homens (média)','h'],['Mulheres (média)','mu'],['Novos convertidos','conv'],['Visitas','vis'],['Cultos realizados','n']].forEach(([t,k])=>{
+    doc.setTextColor(20,33,61);doc.setFontSize(11);doc.text(t,14,y);
+    const max=Math.max(1,...M.map(x=>x[k]));
+    M.forEach((x,i)=>{const yy=y+3+i*6;doc.setFontSize(8);doc.text(x.m.slice(5)+'/'+x.m.slice(0,4),14,yy+3.5);doc.setFillColor(...(i===2?[184,135,43]:[20,33,61]));const w=x[k]/max*135;if(w)doc.rect(32,yy,w,4.5,'F');doc.text(String(x[k]),35+w,yy+3.5);});
+    y+=30;
+  });
+  doc.setFontSize(10);
+  if(a.cham&&b.cham){const novos=[...a.nomes].filter(n=>!b.nomes.has(n)).length,faltam=[...b.nomes].filter(n=>!a.nomes.has(n)).length;
+    doc.text('Chamadas: '+a.nomes.size+' presentes este mês; '+novos+' não vieram no mês anterior; '+faltam+' vieram antes e não este mês.',14,y+4);}
+  else doc.text('Sem chamadas em dois meses seguidos para comparar presenças.',14,y+4);
+  if(b.n&&a.n){const d=a.media-b.media;doc.text(d>0?'A assistência média subiu '+d+'.':d<0?'A assistência média desceu '+(-d)+'.':'A assistência média manteve-se.',14,y+12);}
+  await entregar('IEADAO_direccao_'+m+'.pdf',doc.output('datauristring').split(',')[1],'application/pdf',true);
+}
 async function buscarGeral(calado){
   const g=ler(K_G,null);$('gQuando').textContent='A receber os dados…';
   try{const r=await google(g.u,{acao:'ler',senha:g.s});gravar(K_Q,{quando:Date.now(),aparelhos:r.aparelhos});}catch(x){if(calado!==true)alert(motivo(x));}
@@ -937,7 +979,7 @@ async function buscarGeral(calado){
 function juntos(campo){
   const o={};(ler(K_Q,{}).aparelhos||[]).forEach(a=>{const x=a.dados;if(!x)return;(x[campo]||[]).forEach(r=>{
     const k=[x.cong,x.zona,r.data,r.culto].join('|').toLowerCase();
-    if(!o[k]||r.alt>=o[k].alt)o[k]=Object.assign({cong:x.cong,zona:x.zona,por:a.nome},r);});});
+    if(!o[k]||r.alt>=o[k].alt)o[k]=Object.assign({cong:x.cong,zona:x.zona,end:x.end,por:a.nome},r);});});
   const m=$('gMes').value,c=$('gCong').value;
   return Object.values(o).filter(r=>String(r.data).startsWith(m)&&(!c||r.cong+' · Zona '+r.zona===c)).sort((a,b)=>String(b.data).localeCompare(String(a.data))||a.cong.localeCompare(b.cong));
 }
@@ -954,8 +996,8 @@ function geral(){
   const cu=juntos('cultos'),ch=juntos('chamadas'),n=cu.length;
   totaisCartao('gTotais',[['Cultos',n],['Média',n?Math.round(cu.reduce((t,r)=>t+r.total,0)/n):0],['Convertidos',cu.reduce((t,r)=>t+r.conv,0)]]);
   listaSimples('gCultos',cu.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.total,s:r.cong+' · H '+r.h+' · M '+r.m+' · conv. '+r.conv+' · por '+r.por,d:detalhe(r)})),'Sem cultos neste mês.');
-  listaSimples('gChamadas',ch.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.presentes.length+' presentes',s:r.cong+' · por '+r.por+' · presentes: '+(r.presentes.join(', ')||'nenhum')+(r.ausentes.length?' · ausentes: '+r.ausentes.join(', '):'')})),'Sem chamadas neste mês.');
-  listaSimples('gAgora',ap.filter(a=>a.dados&&a.dados.agora).map(a=>{const r=a.dados.agora;return {t:a.nome+' · '+r.culto+' · '+r.total,s:(a.dados.cong||a.cong)+' · '+dataPT(r.data)+' · H '+r.h+' · M '+r.m,d:detalhe(r)};}),'Ninguém a preencher.');
+  listaSimples('gChamadas',ch.map(r=>({t:dataPT(r.data)+' · '+r.culto+' · '+r.presentes.length+' presentes',s:r.cong+' · por '+r.por+' · presentes: '+(r.presentes.join(', ')||'nenhum')+(r.ausentes.length?' · ausentes: '+r.ausentes.join(', '):''),b:(()=>{const b=el('button','apagar','PDF');b.onclick=()=>chamadaDe(r);return b;})()})),'Sem chamadas neste mês.');
+  listaSimples('gAgora',ap.filter(a=>a.dados&&a.dados.agora).map(a=>{const r=a.dados.agora;return {t:a.nome+' · '+r.culto+' · '+r.total,s:(a.dados.cong||a.cong)+' · '+dataPT(r.data)+' · H '+r.h+' · M '+r.m,d:detalhe(Object.assign({cong:a.dados.cong,zona:a.dados.zona,end:a.dados.end},r))};}),'Ninguém a preencher.');
   listaSimples('gPessoas',ap.map(a=>{
     let b=null;if(a.activo&&a.d!==aparelho()){b=el('button','apagar','Retirar');b.onclick=async()=>{if(!confirm('Retirar o acesso de '+a.nome+'?'))return;const g=ler(K_G,null);try{await google(g.u,{acao:'retirar',senha:g.s,d:a.d});}catch(x){alert(motivo(x));return;}buscarGeral();};}
     const e=a.dados&&a.dados.entradas&&a.dados.entradas[0];
@@ -965,6 +1007,7 @@ function geral(){
 $('gAbrir').onclick=()=>{if(!ler(K_G,null)){alert('Faça primeiro a ligação à Google.');return;}if(!$('gMes').value)$('gMes').value=hoje().slice(0,7);mostrarPorta('vGeral');geral();buscarGeral();};
 $('gVoltar').onclick=()=>mostrarPorta('vResp');
 $('gMes').onchange=$('gCong').onchange=geral;$('gActualizar').onclick=()=>buscarGeral();
+$('gDir').onclick=()=>direccao().catch(falha);
 setInterval(()=>{if(!document.hidden&&$('vGeral').classList.contains('on')&&!$('vGeral').querySelector('details[open]'))buscarGeral(true);},20000);
 $('gPdf').onclick=()=>{
   const m=$('gMes').value,cu=juntos('cultos'),ch=juntos('chamadas');if(!cu.length&&!ch.length){alert('Não há dados neste mês.');return;}
