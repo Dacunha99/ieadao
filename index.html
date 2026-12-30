@@ -121,6 +121,9 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
     <label>Nome</label><input id="mNome">
     <label>Telefone (opcional)</label><input id="mTel" type="tel" inputmode="tel">
     <label>Aniversário, dia/mês (opcional)</label><input id="mNasc" inputmode="numeric" placeholder="25/03">
+    <label>Residência / Bairro</label><input id="mBairro">
+    <label>Estado civil</label><select id="mCivil"><option value="">—</option><option>Casado</option><option>Casada</option><option>Solteiro</option><option>Solteira</option><option>Divorciado</option><option>Divorciada</option><option>Viúvo</option><option>Viúva</option></select>
+    <label>Vive maritalmente?</label><select id="mVive"><option value="">—</option><option>Sim</option><option>Não</option></select>
   </div>
   <div class="passos"><button class="sec" id="mCancelar">Cancelar</button><button class="prim" id="mGuardar">Guardar</button></div>
 </div></div>
@@ -262,7 +265,8 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
   </div>
   <div class="sub-p" id="s-visitar"><div id="cuidar"></div></div>
   <div class="sub-p" id="s-lista">
-    <h2 style="margin-top:0">Acrescentar membros</h2><div class="cartao"><label>Um por linha: nome; telefone; dia/mês</label><textarea id="novos" placeholder="Maria Exemplo; 84 000 0000; 25/03"></textarea><div class="passos"><button class="prim" id="addMembros">Acrescentar à lista</button></div></div>
+    <h2 style="margin-top:0">Acrescentar membros</h2><div class="cartao"><label>Um por linha: nome; telefone; dia/mês; bairro; estado civil; vive maritalmente</label><textarea id="novos" placeholder="Maria Exemplo; 84 000 0000; 25/03; P. Caniço; Casada; Não"></textarea><div class="passos"><button class="prim" id="addMembros">Acrescentar à lista</button></div></div>
+    <div class="passos"><button class="sec" id="memPdf">Ficha dos membros (PDF)</button></div>
     <h2>Assiduidade</h2><p class="vazio">Últimas 8 chamadas. Toque num nome para editar.</p>
     <div id="assiduidade"></div>
   </div>
@@ -286,7 +290,7 @@ body.bloq>header,body.bloq>main,body.bloq>nav{visibility:hidden}
   <h1>Como usar</h1>
   <h2>Começar</h2><div class="cartao"><ol class="guia"><li>Toque em Entrar.</li><li>Envie o pedido de acesso ao responsável e cole o código que receber.</li><li>Crie a sua senha pessoal de 4 algarismos.</li><li>Escreva a congregação e a zona. Pode mudar depois nas Definições.</li></ol></div>
   <h2>Registar um culto</h2><div class="cartao"><ol class="guia"><li>No Início, toque no tipo de culto.</li><li>Preencha Culto, Participação e Pregação, tocando em Continuar.</li><li>Em Relatório, confira e toque em Guardar este culto.</li><li>Partilhar PDF envia a ficha pronta.</li></ol></div>
-  <h2>Fazer a chamada</h2><div class="cartao"><ol class="guia"><li>No Início, abra Chamada de presenças.</li><li>Em Membros, escreva um por linha: nome; telefone; dia/mês.</li><li>Em Chamada, escolha a data e o culto, marque quem veio e guarde.</li><li>Em Visitar, veja os ausentes e os aniversários.</li></ol></div>
+  <h2>Fazer a chamada</h2><div class="cartao"><ol class="guia"><li>No Início, abra Chamada de presenças.</li><li>Em Membros, escreva um por linha: nome; telefone; dia/mês; bairro; estado civil; vive maritalmente.</li><li>Em Chamada, escolha a data e o culto, marque quem veio e guarde.</li><li>Em Visitar, veja os ausentes e os aniversários.</li></ol></div>
   <h2>Envio ao responsável</h2><div class="cartao"><ol class="guia"><li>Registe o culto e a chamada como sempre, mesmo sem internet.</li><li>Quando houver internet, abra a aplicação: os dados são enviados.</li><li>Confirme em Definições: Envio ao responsável deve dizer Em dia.</li><li>O responsável vê tudo em Definições, Autorizar um irmão, Ver o relatório geral.</li></ol></div>
   <h2>Sede e congregações</h2><div class="cartao"><ol class="guia"><li>Na congregação: Painel da Sede, Enviar à Sede.</li><li>Na Sede: guarde o ficheiro no telefone e toque em Receber dados.</li><li>Sem internet, envie por Bluetooth ou Partilha rápida.</li></ol></div>
   <h2>Cuidar dos dados</h2><div class="cartao"><ol class="guia"><li>Nas Definições, faça uma cópia de segurança todos os meses.</li><li>Guarde a cópia fora do telefone.</li><li>Não diga a sua senha pessoal a ninguém.</li><li>Guarde contactos apenas com autorização dos irmãos.</li></ol></div>
@@ -598,20 +602,29 @@ function listaChamada(){
 $('chBusca').oninput=listaChamada;
 const nasc=v=>{const m=/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/.exec(String(v||'').trim());if(!m)return '';const d=+m[1],x=+m[2];if(x<1||x>12||d<1||d>new Date(2028,x,0).getDate())return '';return String(d).padStart(2,'0')+'/'+String(x).padStart(2,'0');};
 const tel=v=>String(v||'').replace(/[^\d+]/g,'').slice(0,16);
+const extra=p=>({tel:tel(p[1]),nasc:nasc(p[2]),bairro:String(p[3]||'').trim().slice(0,40),civil:String(p[4]||'').trim().slice(0,20),vive:String(p[5]||'').trim().slice(0,5)});
 $('addMembros').onclick=()=>{
-  const l=ler(K_M,[]),tem=new Set(l.map(m=>m.nome.toLowerCase()));let id=Date.now(),n=0,maus=0;
+  const l=ler(K_M,[]),tem=new Map(l.map(m=>[m.nome.toLowerCase(),m]));let id=Date.now(),n=0,at=0,maus=0;
   $('novos').value.split('\n').forEach(x=>{const p=x.split(/[;\t]/),nome=p[0].replace(/\s+/g,' ').trim().slice(0,80);
-    if(!nome||tem.has(nome.toLowerCase()))return;if(p[2]&&p[2].trim()&&!nasc(p[2]))maus++;
-    l.push({id:id++,nome,tel:tel(p[1]),nasc:nasc(p[2])});tem.add(nome.toLowerCase());n++;});
-  if(gravar(K_M,l)){$('novos').value='';listaChamada();assiduidade();aviso(n+' membro(s) acrescentado(s)'+(maus?' · '+maus+' data(s) não reconhecida(s)':''));}
+    if(!nome)return;if(p[2]&&p[2].trim()&&!nasc(p[2]))maus++;
+    const d=extra(p),j=tem.get(nome.toLowerCase());
+    if(j){let mudou=false;for(const k in d)if(d[k]&&!j[k]){j[k]=d[k];mudou=true;}if(mudou)at++;return;}
+    const m=Object.assign({id:id++,nome},d);l.push(m);tem.set(nome.toLowerCase(),m);n++;});
+  if(gravar(K_M,l)){$('novos').value='';listaChamada();assiduidade();aviso(n+' membro(s) acrescentado(s)'+(at?' · '+at+' completado(s)':'')+(maus?' · '+maus+' data(s) não reconhecida(s)':''));}
+};
+$('memPdf').onclick=()=>{
+  const todos=ler(K_M,[]);if(!todos.length){alert('Não há membros na lista.');return;}
+  const ig=igreja();
+  pdfTabela('Ficha dos membros',(ig.cong?'Congregação '+ig.cong+' · ':'')+todos.length+' membros · '+dataPT(hoje()),
+    ['N.º','Nome','Contacto','Bairro','Estado civil','Marital.','Nasc.'],[10,54,25,36,24,18,15],todos.map((m,i)=>[i+1,m.nome,m.tel||'',m.bairro||'',m.civil||'',m.vive||'',m.nasc||'']),'IEADAO_membros_'+hoje()+'.pdf').catch(falha);
 };
 let editar=null;
-function abrirPessoa(m){editar=m.id;$('mNome').value=m.nome;$('mTel').value=m.tel||'';$('mNasc').value=m.nasc||'';$('pessoa').style.display='block';}
+function abrirPessoa(m){editar=m.id;$('mNome').value=m.nome;$('mTel').value=m.tel||'';$('mNasc').value=m.nasc||'';$('mBairro').value=m.bairro||'';$('mCivil').value=m.civil||'';$('mVive').value=m.vive||'';$('pessoa').style.display='block';}
 $('mCancelar').onclick=()=>$('pessoa').style.display='none';
 $('mGuardar').onclick=()=>{
   const nome=$('mNome').value.trim(),n=$('mNasc').value.trim();
   if(!nome){alert('Escreva o nome.');return;}if(n&&!nasc(n)){alert('Escreva o aniversário como dia/mês, por exemplo 25/03.');return;}
-  if(gravar(K_M,ler(K_M,[]).map(m=>m.id===editar?Object.assign(m,{nome,tel:tel($('mTel').value),nasc:nasc(n)}):m))){$('pessoa').style.display='none';listaChamada();assiduidade();}
+  if(gravar(K_M,ler(K_M,[]).map(m=>m.id===editar?Object.assign(m,{nome,tel:tel($('mTel').value),nasc:nasc(n),bairro:$('mBairro').value.trim(),civil:$('mCivil').value,vive:$('mVive').value}):m))){$('pessoa').style.display='none';listaChamada();assiduidade();}
 };
 // ===== cuidar: ausentes e aniversários =====
 function contactos(m,texto){
